@@ -1,0 +1,19 @@
+/target
+**/*.rs.bk
+
+# zk local database cache
+.zk/*.db
+
+# Python & UV cache (para scripts de soporte de kb)
+__pycache__/
+.venv/
+
+tmp/
+
+# Archivos de configuración local del desarrollador (privados de la estación)
+*.local.md
+GEMINI.local.md
+AGENTS.local.md
+
+# Memoria técnica privada y staging de aprendizaje LDD (NUNCA van a Git)
+kb/local/

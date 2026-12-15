@@ -1,0 +1,2 @@
+# Normalizacion de finales de linea para portabilidad estricta Windows 11 <-> Linux (ADR-002)
+* text=auto eol=lf

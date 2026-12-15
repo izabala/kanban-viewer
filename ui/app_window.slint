@@ -1,0 +1,3215 @@
+import { ScrollView } from "std-widgets.slint";
+
+export struct TagData {
+    key: string,
+    value: string,
+}
+
+export struct CardData {
+    id: string,
+    title: string,
+    status: string,
+    tags: [TagData],
+}
+
+export struct ColumnData {
+    name: string,
+    cards: [CardData],
+    total-height: length,
+}
+
+export struct RecentItem {
+    path: string,
+    name: string,
+}
+
+export struct PropertyDraft {
+    key: string,
+    value: string,
+}
+
+export global UiMetrics {
+    in-out property <float> scale: 1.0;
+}
+
+export global I18n {
+    in-out property <string> current-language: "en";
+    in-out property <string> toolbar-new: "New";
+    in-out property <string> toolbar-open: "Open";
+    in-out property <string> toolbar-recents: "🕒 Recents";
+    in-out property <string> toolbar-window: "🪟 Window";
+    in-out property <string> empty-title: "📋 No board loaded";
+    in-out property <string> empty-subtitle: "Open a Kanban-compatible Markdown file (.md) or create a new one to get started.";
+    in-out property <string> empty-new-board: "New board (Ctrl+N)";
+    in-out property <string> empty-open-markdown: "Open Markdown (Ctrl+O)";
+    in-out property <string> status-watching: "🟢 Watching live: ";
+    in-out property <string> status-ready: "Ready to open a Kanban file";
+    in-out property <string> status-columns-label: "columns";
+    in-out property <string> status-cards-label: "cards";
+    in-out property <string> modal-close-esc: "Close (Esc)";
+    in-out property <string> help-title: "📖 Quick Guide: Kanban Syntax & Shortcuts";
+    in-out property <string> help-syntax-section: "1. Compatible Markdown Syntax (Obsidian / Unified Kanban)";
+    in-out property <string> help-syntax-example: "# Board Title\n## Column Name\n- [ ] Pending task <!-- id: TSK-001 -->\n  - **Priority:** High\n  - **Track:** 🟢 Structured\n- [/] In progress task\n- [x] Completed task";
+    in-out property <string> help-syntax-note: "Note: Leading YAML frontmatter (--- ... ---) and trailing %% kanban:settings block are omitted automatically.";
+    in-out property <string> help-shortcuts-section: "2. Keyboard Shortcuts";
+    in-out property <string> help-shortcut-new: "Create new Kanban board with standard template";
+    in-out property <string> help-shortcut-open: "Open Kanban Markdown file (.md)";
+    in-out property <string> help-shortcut-recents: "View recent boards history and open in new window";
+    in-out property <string> help-shortcut-settings: "Open or close interface settings (UI Scale, Zoom & Language)";
+    in-out property <string> help-shortcut-cols: "Switch active column and scroll board";
+    in-out property <string> help-shortcut-cards: "Scroll cards inside the active column";
+    in-out property <string> help-shortcut-move: "Move selected card to previous or next column";
+    in-out property <string> help-shortcut-reorder: "Reorder selected card up or down in its column";
+    in-out property <string> help-shortcut-reorder-ends: "Move selected card to top or bottom of its column";
+    in-out property <string> help-shortcut-undo-redo: "Undo or redo the last movement on the active board";
+    in-out property <string> help-shortcut-zoom: "Increase, decrease or reset board zoom (70% - 160%)";
+    in-out property <string> help-shortcut-ui-scale: "Increase, decrease or reset UI scale (80% - 150%)";
+    in-out property <string> help-shortcut-help: "Show or hide this help guide";
+    in-out property <string> help-alt-arrows: "Alt+Arrows";
+    in-out property <string> recents-title: "Recent Boards";
+    in-out property <string> recents-empty-title: "No recent boards recorded in history.";
+    in-out property <string> recents-empty-subtitle: "Open or create a board (Ctrl+O / Ctrl+N) so it appears here.";
+    in-out property <string> recents-open: "Open";
+    in-out property <string> recents-new-window: "🪟 New window";
+    in-out property <string> recents-independent-window: "🪟 New independent window";
+    in-out property <string> settings-title: "Interface Settings";
+    in-out property <string> settings-ui-scale-title: "Interface Scale (UI Scale)";
+    in-out property <string> settings-ui-scale-desc: "Scales toolbars, buttons and modals (80% - 150%).\nShortcuts: Alt + + / - / 0";
+    in-out property <string> settings-zoom-title: "Board Zoom (Columns & Cards)";
+    in-out property <string> settings-zoom-desc: "Scales board content (70% - 160%).\nShortcuts: Ctrl + + / - / 0";
+    in-out property <string> settings-language-title: "Language / Idioma";
+    in-out property <string> settings-language-desc: "Select the interface language (saved automatically).";
+    in-out property <string> settings-footer-hint: "💡 Press F1 to view all shortcuts";
+    in-out property <string> settings-in-progress-title: "In-Progress Checkbox ([/])";
+    in-out property <string> settings-in-progress-desc: "Allow writing `[/]` status in the card editor. Keep off for strict Unified/Obsidian Kanban compatibility.";
+    in-out property <string> settings-in-progress-enabled: "Enabled ([/])";
+    in-out property <string> settings-in-progress-disabled: "Strict ([ ] / [x])";
+    in-out property <string> toolbar-new-card: "+ Card";
+    in-out property <string> card-editor-create-title: "New Card";
+    in-out property <string> card-editor-edit-title: "Edit Card";
+    in-out property <string> card-editor-column-label: "Column";
+    in-out property <string> card-editor-title-label: "Title *";
+    in-out property <string> card-editor-title-placeholder: "e.g., Implement login flow";
+    in-out property <string> card-editor-id-label: "ID (optional)";
+    in-out property <string> card-editor-id-placeholder: "e.g., TSK-021";
+    in-out property <string> card-editor-id-auto: "Auto";
+    in-out property <string> card-editor-status-label: "Status";
+    in-out property <string> card-editor-status-todo: "Todo [ ]";
+    in-out property <string> card-editor-status-in-progress: "In Progress [/]";
+    in-out property <string> card-editor-status-done: "Done [x]";
+    in-out property <string> card-editor-props-label: "Properties (- **Key:** Value)";
+    in-out property <string> card-editor-prop-add: "+ Add property";
+    in-out property <string> card-editor-prop-key-placeholder: "Key (e.g., Priority)";
+    in-out property <string> card-editor-prop-value-placeholder: "Value (e.g., High)";
+    in-out property <string> card-editor-save: "Save";
+    in-out property <string> card-editor-cancel: "Cancel (Esc)";
+    in-out property <string> card-editor-delete: "Delete";
+    in-out property <string> card-editor-delete-confirm: "Confirm delete?";
+    in-out property <string> toolbar-new-column: "+ Column";
+    in-out property <string> structure-rename-board-title: "Rename Board";
+    in-out property <string> structure-add-column-title: "Add Column";
+    in-out property <string> structure-edit-column-title: "Edit Column";
+    in-out property <string> structure-board-title-label: "Board Title";
+    in-out property <string> structure-column-name-label: "Column Name";
+    in-out property <string> structure-board-title-placeholder: "e.g. Project Roadmap";
+    in-out property <string> structure-column-name-placeholder: "e.g. In Review";
+    in-out property <string> structure-save: "Save";
+    in-out property <string> structure-cancel: "Cancel";
+    in-out property <string> structure-delete-column: "Delete Column";
+    in-out property <string> structure-delete-column-confirm: "Confirm delete?";
+    in-out property <string> structure-non-empty-hint: "Only empty columns (0 cards) can be deleted.";
+}
+
+component EditIcon inherits Path {
+    in property <color> icon-color: #c9d1d9;
+
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 16;
+    viewbox-height: 16;
+    fill: root.icon-color;
+    stroke: transparent;
+    commands: "M 11.013 1.427 a 1.75 1.75 0 0 1 2.474 0 l 1.086 1.086 a 1.75 1.75 0 0 1 0 2.474 l -8.61 8.61 c -0.21 0.21 -0.47 0.364 -0.756 0.445 l -3.251 0.93 a 0.75 0.75 0 0 1 -0.927 -0.928 l 0.929 -3.25 c 0.081 -0.286 0.235 -0.547 0.445 -0.758 l 8.61 -8.61 Z M 11.4 3.5 L 12.5 4.6 L 13.427 3.673 a 0.25 0.25 0 0 0 0 -0.354 l -1.086 -1.086 a 0.25 0.25 0 0 0 -0.354 0 L 11.4 3.5 Z";
+}
+
+component TrashIcon inherits Path {
+    in property <color> icon-color: #f0f6fc;
+
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 16;
+    viewbox-height: 16;
+    fill: root.icon-color;
+    stroke: transparent;
+    commands: "M 11 3 V 1.75 A 1.75 1.75 0 0 0 9.25 0 h -2.5 A 1.75 1.75 0 0 0 5 1.75 V 3 H 2.75 a 0.75 0.75 0 0 0 0 1.5 h 0.3 l 0.815 8.15 A 1.5 1.5 0 0 0 5.357 14 h 5.285 a 1.5 1.5 0 0 0 1.493 -1.35 l 0.815 -8.15 h 0.3 a 0.75 0.75 0 0 0 0 -1.5 H 11 Z M 6.5 1.75 a 0.25 0.25 0 0 1 0.25 -0.25 h 2.5 a 0.25 0.25 0 0 1 0.25 0.25 V 3 h -3 V 1.75 Z m 4.94 2.75 l -0.79 7.9 H 5.35 l -0.79 -7.9 h 6.88 Z";
+}
+
+component NewFileIcon inherits Path {
+    in property <color> icon-color: #c9d1d9;
+
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 16;
+    viewbox-height: 16;
+    fill: root.icon-color;
+    stroke: transparent;
+    commands: "M 2 1.75 C 2 0.784 2.784 0 3.75 0 h 6.586 c 0.464 0 0.909 0.184 1.237 0.513 l 2.914 2.914 c 0.329 0.328 0.513 0.773 0.513 1.237 v 9.586 A 1.75 1.75 0 0 1 13.25 16 h -9.5 A 1.75 1.75 0 0 1 2 14.25 Z m 1.75 -0.25 a 0.25 0.25 0 0 0 -0.25 0.25 v 12.5 c 0 0.138 0.112 0.25 0.25 0.25 h 9.5 a 0.25 0.25 0 0 0 0.25 -0.25 V 6 h -2.75 A 1.75 1.75 0 0 1 9 4.25 V 1.5 Z m 6.75 0.062 V 4.25 c 0 0.138 0.112 0.25 0.25 0.25 h 2.688 l -0.011 -0.013 l -2.914 -2.914 l -0.013 -0.011 Z";
+}
+
+component OpenFolderIcon inherits Path {
+    in property <color> icon-color: #c9d1d9;
+
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 16;
+    viewbox-height: 16;
+    fill: root.icon-color;
+    stroke: transparent;
+    commands: "M 1.75 1 A 1.75 1.75 0 0 0 0 2.75 v 10.5 C 0 14.216 0.784 15 1.75 15 h 12.5 A 1.75 1.75 0 0 0 16 13.25 v -8.5 A 1.75 1.75 0 0 0 14.25 3 H 7.5 a 0.25 0.25 0 0 1 -0.2 -0.1 l -0.9 -1.2 C 6.07 1.26 5.55 1 5 1 H 1.75 Z M 1.5 2.75 a 0.25 0.25 0 0 1 0.25 -0.25 H 5 a 0.25 0.25 0 0 1 0.2 0.1 l 0.9 1.2 c 0.33 0.44 0.85 0.7 1.4 0.7 h 6.75 a 0.25 0.25 0 0 1 0.25 0.25 v 8.5 a 0.25 0.25 0 0 1 -0.25 0.25 H 1.75 a 0.25 0.25 0 0 1 -0.25 -0.25 Z";
+}
+
+component SettingsIcon inherits Path {
+    in property <color> icon-color: #c9d1d9;
+
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 16;
+    viewbox-height: 16;
+    fill: root.icon-color;
+    stroke: transparent;
+    commands: "M 8 0 a 8.2 8.2 0 0 1 0.701 0.031 C 9.444 0.095 9.99 0.645 10.16 1.29 l 0.288 1.107 c 0.018 0.066 0.079 0.158 0.212 0.224 c 0.231 0.114 0.454 0.243 0.668 0.386 c 0.123 0.082 0.233 0.09 0.299 0.071 l 1.103 -0.303 c 0.644 -0.176 1.392 0.021 1.82 0.63 c 0.27 0.385 0.506 0.792 0.704 1.218 c 0.315 0.675 0.111 1.422 -0.364 1.891 l -0.814 0.806 c -0.049 0.048 -0.098 0.147 -0.088 0.294 c 0.016 0.257 0.016 0.515 0 0.772 c -0.01 0.147 0.038 0.246 0.088 0.294 l 0.814 0.806 c 0.475 0.469 0.679 1.216 0.364 1.891 a 7.977 7.977 0 0 1 -0.704 1.217 c -0.428 0.61 -1.176 0.807 -1.82 0.63 l -1.102 -0.302 c -0.067 -0.019 -0.177 -0.011 -0.3 0.071 a 5.909 5.909 0 0 1 -0.668 0.386 c -0.133 0.066 -0.194 0.158 -0.212 0.224 l -0.289 1.107 c -0.169 0.645 -0.715 1.195 -1.458 1.26 a 8.006 8.006 0 0 1 -1.402 0 c -0.743 -0.065 -1.289 -0.615 -1.458 -1.26 l -0.289 -1.107 c -0.018 -0.066 -0.079 -0.158 -0.212 -0.224 a 5.738 5.738 0 0 1 -0.668 -0.386 c -0.123 -0.082 -0.233 -0.09 -0.299 -0.071 l -1.103 0.303 c -0.644 0.176 -1.392 -0.021 -1.82 -0.63 a 8.12 8.12 0 0 1 -0.704 -1.218 c -0.315 -0.675 -0.111 -1.422 0.364 -1.891 l 0.814 -0.806 c 0.049 -0.048 0.098 -0.147 0.088 -0.294 a 6.213 6.213 0 0 1 0 -0.772 c 0.01 -0.147 -0.038 -0.246 -0.088 -0.294 l -0.814 -0.806 C 0.635 6.092 0.431 5.345 0.746 4.67 a 7.916 7.916 0 0 1 0.704 -1.218 c 0.428 -0.609 1.176 -0.806 1.82 -0.63 l 1.102 0.302 c 0.067 0.019 0.177 0.011 0.3 -0.071 c 0.214 -0.143 0.437 -0.272 0.668 -0.386 c 0.133 -0.066 0.194 -0.158 0.212 -0.224 L 5.84 1.29 c 0.169 -0.645 0.715 -1.195 1.458 -1.26 A 8.2 8.2 0 0 1 8 0 Z M 5.5 8 a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 0 0 -5 0 Z";
+}
+
+component CardMoveButton inherits Rectangle {
+    in property <string> label: "";
+    in property <bool> is-edit-icon: false;
+    in property <bool> enabled-btn: false;
+    in property <float> zoom-factor: 1.0;
+    callback clicked();
+
+    height: 22px * root.zoom-factor;
+    width: 24px * root.zoom-factor;
+    background: !root.enabled-btn ? #161b2266 : (btn_touch.has-hover ? #30363d : #161b22);
+    border-radius: 4px * root.zoom-factor;
+    border-width: 1px;
+    border-color: root.enabled-btn ? #30363d : #21262d;
+
+    if !root.is-edit-icon: Text {
+        text: root.label;
+        color: root.enabled-btn ? #f0f6fc : #484f58;
+        font-size: 11px * root.zoom-factor;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    if root.is-edit-icon: EditIcon {
+        width: 11px * root.zoom-factor;
+        height: 11px * root.zoom-factor;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        icon-color: root.enabled-btn ? #f0f6fc : #484f58;
+    }
+
+    btn_touch := TouchArea {
+        enabled: root.enabled-btn;
+        mouse-cursor: root.enabled-btn ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+component CardItem inherits Rectangle {
+    in property <CardData> card;
+    in property <float> zoom-factor: 1.0;
+    in property <bool> is-selected: false;
+    in property <bool> can-move-left: false;
+    in property <bool> can-move-right: false;
+    in property <bool> can-move-up: false;
+    in property <bool> can-move-down: false;
+    callback selected();
+    callback edit-clicked();
+    callback move-left-clicked();
+    callback move-right-clicked();
+    callback move-up-clicked();
+    callback move-down-clicked();
+    callback move-top-clicked();
+    callback move-bottom-clicked();
+
+    background: root.is-selected ? #2b313c : #252830;
+    border-radius: 8px * root.zoom-factor;
+    border-width: root.is-selected ? 2px : 1px;
+    border-color: root.is-selected ? #58a6ff : (card.status == "Done" ? #2ea043 : (card.status == "InProgress" ? #1f6feb : #30363d));
+    drop-shadow-blur: 4px;
+    drop-shadow-color: #00000033;
+    drop-shadow-offset-y: 2px;
+
+    TouchArea {
+        clicked => { root.selected(); }
+        scroll-event(event) => { return reject; }
+    }
+
+    VerticalLayout {
+        padding: 12px * root.zoom-factor;
+        spacing: 8px * root.zoom-factor;
+        alignment: start;
+
+        // Cabecera compacta: ID a la izquierda, Estado a la derecha
+        HorizontalLayout {
+            alignment: space-between;
+
+            if card.id != "": Rectangle {
+                background: #161b22;
+                border-radius: 4px * root.zoom-factor;
+                border-width: 1px;
+                border-color: #30363d;
+                horizontal-stretch: 0;
+                vertical-stretch: 0;
+
+                HorizontalLayout {
+                    padding-left: 6px * root.zoom-factor;
+                    padding-right: 6px * root.zoom-factor;
+                    padding-top: 2px * root.zoom-factor;
+                    padding-bottom: 2px * root.zoom-factor;
+
+                    Text {
+                        text: card.id;
+                        color: #58a6ff;
+                        font-size: 11px * root.zoom-factor;
+                        font-weight: 700;
+                    }
+                }
+            }
+
+            Rectangle {
+                background: card.status == "Done" ? #23863633 : (card.status == "InProgress" ? #1f6feb33 : #8b949e22);
+                border-radius: 4px * root.zoom-factor;
+                horizontal-stretch: 0;
+                vertical-stretch: 0;
+
+                HorizontalLayout {
+                    padding-left: 6px * root.zoom-factor;
+                    padding-right: 6px * root.zoom-factor;
+                    padding-top: 2px * root.zoom-factor;
+                    padding-bottom: 2px * root.zoom-factor;
+
+                    Text {
+                        text: card.status;
+                        color: card.status == "Done" ? #3fb950 : (card.status == "InProgress" ? #58a6ff : #8b949e);
+                        font-size: 10px * root.zoom-factor;
+                        font-weight: 600;
+                    }
+                }
+            }
+        }
+
+        // Task descriptive title
+        Text {
+            text: card.title;
+            color: #f0f6fc;
+            font-size: 13px * root.zoom-factor;
+            wrap: word-wrap;
+        }
+
+        // Metadatos / Tags
+        if card.tags.length > 0: VerticalLayout {
+            spacing: 4px * root.zoom-factor;
+            alignment: start;
+
+            for tag in card.tags: Rectangle {
+                background: #161b22;
+                border-radius: 4px * root.zoom-factor;
+
+                HorizontalLayout {
+                    padding-left: 6px * root.zoom-factor;
+                    padding-right: 6px * root.zoom-factor;
+                    padding-top: 2px * root.zoom-factor;
+                    padding-bottom: 2px * root.zoom-factor;
+
+                    Text {
+                        text: tag.key + ": " + tag.value;
+                        color: #8b949e;
+                        font-size: 11px * root.zoom-factor;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+        }
+
+        // Subtle micro-controls visible only on the selected card
+        if root.is-selected: HorizontalLayout {
+            alignment: space-between;
+            spacing: 4px * root.zoom-factor;
+
+            HorizontalLayout {
+                spacing: 4px * root.zoom-factor;
+
+                CardMoveButton {
+                    label: "←";
+                    enabled-btn: root.can-move-left;
+                    zoom-factor: root.zoom-factor;
+                    clicked => { root.move-left-clicked(); }
+                }
+
+                CardMoveButton {
+                    label: "^^";
+                    enabled-btn: root.can-move-up;
+                    zoom-factor: root.zoom-factor;
+                    clicked => { root.move-top-clicked(); }
+                }
+
+                CardMoveButton {
+                    label: "↑";
+                    enabled-btn: root.can-move-up;
+                    zoom-factor: root.zoom-factor;
+                    clicked => { root.move-up-clicked(); }
+                }
+            }
+
+            Text {
+                text: I18n.help-alt-arrows;
+                color: #8b949e;
+                font-size: 10px * root.zoom-factor;
+                vertical-alignment: center;
+            }
+
+            HorizontalLayout {
+                spacing: 4px * root.zoom-factor;
+
+                CardMoveButton {
+                    label: "↓";
+                    enabled-btn: root.can-move-down;
+                    zoom-factor: root.zoom-factor;
+                    clicked => { root.move-down-clicked(); }
+                }
+
+                CardMoveButton {
+                    label: "vv";
+                    enabled-btn: root.can-move-down;
+                    zoom-factor: root.zoom-factor;
+                    clicked => { root.move-bottom-clicked(); }
+                }
+
+                CardMoveButton {
+                    label: "→";
+                    enabled-btn: root.can-move-right;
+                    zoom-factor: root.zoom-factor;
+                    clicked => { root.move-right-clicked(); }
+                }
+
+                CardMoveButton {
+                    is-edit-icon: true;
+                    enabled-btn: true;
+                    zoom-factor: root.zoom-factor;
+                    clicked => { root.edit-clicked(); }
+                }
+            }
+        }
+    }
+}
+
+component ColumnItem inherits Rectangle {
+    in property <ColumnData> column;
+    in property <int> col-index: 0;
+    in property <int> total-columns: 0;
+    in property <int> active-col-index: 0;
+    in property <int> active-card-index: -1;
+    in property <length> key-scroll-step: 0px;
+    in property <float> zoom-factor: 1.0;
+    callback activated();
+    callback scrolled(length);
+    callback add-card-clicked();
+    callback edit-column-clicked();
+    callback move-column-left();
+    callback move-column-right();
+    callback card-selected(int);
+    callback card-edit-clicked(int);
+    callback card-move-left(int);
+    callback card-move-right(int);
+    callback card-move-up(int);
+    callback card-move-down(int);
+    callback card-move-top(int);
+    callback card-move-bottom(int);
+
+    property <bool> is-active: col-index == active-col-index;
+    property <length> scroll-y: 0px;
+    property <length> effective-height: cards_container.preferred-height;
+
+    changed effective-height => {
+        root.scroll-y = max(0px, min(max(0px, root.effective-height - viewport.height), root.scroll-y));
+    }
+
+    changed scroll-y => {
+        if (root.is-active) {
+            root.scrolled(root.scroll-y);
+        }
+    }
+
+    changed is-active => {
+        if (root.is-active) {
+            root.scrolled(root.scroll-y);
+        }
+    }
+
+    // Reactive binding: when this column is active and a keyboard step fires
+    changed key-scroll-step => {
+        if (root.is-active && root.key-scroll-step != 0px) {
+            let step = root.key-scroll-step * root.zoom-factor;
+            root.scroll-y = max(0px, min(max(0px, root.effective-height - viewport.height), root.scroll-y + step));
+        }
+    }
+
+    // Re-clamp vertical scroll offset when the zoom level changes
+    changed zoom-factor => {
+        root.scroll-y = max(0px, min(max(0px, root.effective-height - viewport.height), root.scroll-y));
+    }
+
+    width: 320px * root.zoom-factor;
+    background: #161b22;
+    border-radius: 10px * root.zoom-factor;
+    border-width: root.is-active ? 2px : 1px;
+    border-color: root.is-active ? #58a6ff : #30363d;
+
+    VerticalLayout {
+        padding: 12px * root.zoom-factor;
+        spacing: 12px * root.zoom-factor;
+
+        // Column title and card counter
+        HorizontalLayout {
+            alignment: space-between;
+            vertical-stretch: 0;
+
+            Text {
+                text: column.name;
+                color: root.is-active ? #58a6ff : #c9d1d9;
+                font-size: 15px * root.zoom-factor;
+                font-weight: 700;
+                overflow: elide;
+            }
+
+            HorizontalLayout {
+                spacing: 6px * root.zoom-factor;
+                horizontal-stretch: 0;
+
+                Rectangle {
+                    property <bool> can-left: root.col-index > 0;
+                    width: 22px * root.zoom-factor;
+                    height: 22px * root.zoom-factor;
+                    background: !self.can-left ? #161b2266 : (col_left_touch.has-hover ? #30363d : #21262d);
+                    border-radius: 6px * root.zoom-factor;
+                    border-width: 1px;
+                    border-color: (self.can-left && col_left_touch.has-hover) ? #58a6ff : #30363d;
+
+                    Text {
+                        text: "<";
+                        color: parent.can-left ? #c9d1d9 : #484f58;
+                        font-size: 12px * root.zoom-factor;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    col_left_touch := TouchArea {
+                        enabled: parent.can-left;
+                        mouse-cursor: parent.can-left ? pointer : default;
+                        clicked => { root.move-column-left(); }
+                    }
+                }
+
+                Rectangle {
+                    property <bool> can-right: root.col-index + 1 < root.total-columns;
+                    width: 22px * root.zoom-factor;
+                    height: 22px * root.zoom-factor;
+                    background: !self.can-right ? #161b2266 : (col_right_touch.has-hover ? #30363d : #21262d);
+                    border-radius: 6px * root.zoom-factor;
+                    border-width: 1px;
+                    border-color: (self.can-right && col_right_touch.has-hover) ? #58a6ff : #30363d;
+
+                    Text {
+                        text: ">";
+                        color: parent.can-right ? #c9d1d9 : #484f58;
+                        font-size: 12px * root.zoom-factor;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    col_right_touch := TouchArea {
+                        enabled: parent.can-right;
+                        mouse-cursor: parent.can-right ? pointer : default;
+                        clicked => { root.move-column-right(); }
+                    }
+                }
+
+                Rectangle {
+                    width: 24px * root.zoom-factor;
+                    height: 22px * root.zoom-factor;
+                    background: col_edit_touch.has-hover ? #30363d : #21262d;
+                    border-radius: 6px * root.zoom-factor;
+                    border-width: 1px;
+                    border-color: col_edit_touch.has-hover ? #58a6ff : #30363d;
+
+                    EditIcon {
+                        width: 11px * root.zoom-factor;
+                        height: 11px * root.zoom-factor;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        icon-color: #c9d1d9;
+                    }
+
+                    col_edit_touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.edit-column-clicked(); }
+                    }
+                }
+
+                Rectangle {
+                    width: 24px * root.zoom-factor;
+                    height: 22px * root.zoom-factor;
+                    background: col_add_touch.has-hover ? #238636 : #21262d;
+                    border-radius: 6px * root.zoom-factor;
+                    border-width: 1px;
+                    border-color: col_add_touch.has-hover ? #2ea043 : #30363d;
+
+                    Text {
+                        text: "+";
+                        color: #f0f6fc;
+                        font-size: 13px * root.zoom-factor;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+
+                    col_add_touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.add-card-clicked(); }
+                    }
+                }
+
+                Rectangle {
+                    background: #21262d;
+                    border-radius: 10px * root.zoom-factor;
+                    horizontal-stretch: 0;
+
+                    HorizontalLayout {
+                        padding-left: 8px * root.zoom-factor;
+                        padding-right: 8px * root.zoom-factor;
+                        padding-top: 2px * root.zoom-factor;
+                        padding-bottom: 2px * root.zoom-factor;
+
+                        Text {
+                            text: column.cards.length;
+                            color: #8b949e;
+                            font-size: 12px * root.zoom-factor;
+                            font-weight: 600;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Card viewport with clipping and deterministic scroll
+        viewport := Rectangle {
+            clip: true;
+            vertical-stretch: 1;
+
+            // Mouse wheel scroll capture and click-to-focus layer (underneath cards)
+            touch_area := TouchArea {
+                width: parent.width - (root.effective-height > viewport.height ? 12px : 0px);
+                height: 100%;
+
+                clicked => {
+                    root.activated();
+                }
+
+                scroll-event(event) => {
+                    root.activated();
+                    if (event.delta-y != 0px) {
+                        root.scroll-y = max(0px, min(max(0px, root.effective-height - viewport.height), root.scroll-y - event.delta-y));
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+
+            cards_container := VerticalLayout {
+                y: -root.scroll-y;
+                width: parent.width - 10px;
+                alignment: start;
+                spacing: 10px * root.zoom-factor;
+
+                for card[card_idx] in column.cards: CardItem {
+                    card: card;
+                    zoom-factor: root.zoom-factor;
+                    is-selected: root.is-active && card_idx == root.active-card-index;
+                    can-move-left: root.col-index > 0;
+                    can-move-right: root.col-index + 1 < root.total-columns;
+                    can-move-up: card_idx > 0;
+                    can-move-down: card_idx + 1 < column.cards.length;
+                    selected => {
+                        root.activated();
+                        root.card-selected(card_idx);
+                    }
+                    edit-clicked => {
+                        root.activated();
+                        root.card-selected(card_idx);
+                        root.card-edit-clicked(card_idx);
+                    }
+                    move-left-clicked => {
+                        root.activated();
+                        root.card-move-left(card_idx);
+                    }
+                    move-right-clicked => {
+                        root.activated();
+                        root.card-move-right(card_idx);
+                    }
+                    move-up-clicked => {
+                        root.activated();
+                        root.card-move-up(card_idx);
+                    }
+                    move-down-clicked => {
+                        root.activated();
+                        root.card-move-down(card_idx);
+                    }
+                    move-top-clicked => {
+                        root.activated();
+                        root.card-move-top(card_idx);
+                    }
+                    move-bottom-clicked => {
+                        root.activated();
+                        root.card-move-bottom(card_idx);
+                    }
+                }
+            }
+
+            // Barra de desplazamiento vertical visible
+            if root.effective-height > viewport.height : Rectangle {
+                x: parent.width - 6px;
+                y: 0px;
+                width: 4px;
+                height: parent.height;
+                background: #21262d66;
+                border-radius: 2px;
+
+                thumb := Rectangle {
+                    property <length> max-scroll: max(1px, root.effective-height - viewport.height);
+                    property <length> thumb-height: max(24px, parent.height * (viewport.height / root.effective-height));
+                    property <length> travel: parent.height - self.thumb-height;
+
+                    y: (root.scroll-y / self.max-scroll) * self.travel;
+                    width: 4px;
+                    height: self.thumb-height;
+                    background: track_touch.has-hover ? #58a6ff : #8b949e66;
+                    border-radius: 2px;
+                }
+
+                track_touch := TouchArea {
+                    width: 16px;
+                    x: -6px;
+                    y: 0px;
+                    height: parent.height;
+
+                    moved => {
+                        root.activated();
+                        if (self.pressed) {
+                            root.scroll-y = max(0px, min(root.effective-height - viewport.height, (self.mouse-y / self.height) * root.effective-height - viewport.height / 2));
+                        }
+                    }
+                    clicked => {
+                        root.activated();
+                        root.scroll-y = max(0px, min(root.effective-height - viewport.height, (self.mouse-y / self.height) * root.effective-height - viewport.height / 2));
+                    }
+                }
+            }
+        }
+    }
+}
+
+component ActionButton inherits Rectangle {
+    in property <string> text: "";
+    in property <string> icon-kind: "";
+    in property <bool> active: false;
+    callback clicked();
+
+    background: touch.pressed ? #30363d : (touch.has-hover ? #21262d : (root.active ? #1f6feb33 : #161b22));
+    border-radius: 6px * UiMetrics.scale;
+    border-width: 1px;
+    border-color: (touch.has-hover || root.active) ? #58a6ff : #30363d;
+
+    HorizontalLayout {
+        padding-left: 10px * UiMetrics.scale;
+        padding-right: 10px * UiMetrics.scale;
+        padding-top: 6px * UiMetrics.scale;
+        padding-bottom: 6px * UiMetrics.scale;
+        spacing: (root.text != "" && root.icon-kind != "") ? 6px * UiMetrics.scale : 0px;
+        alignment: center;
+
+        if root.icon-kind == "new": NewFileIcon {
+            width: 13px * UiMetrics.scale;
+            height: 13px * UiMetrics.scale;
+            icon-color: touch.has-hover ? #ffffff : #c9d1d9;
+        }
+
+        if root.icon-kind == "open": OpenFolderIcon {
+            width: 13px * UiMetrics.scale;
+            height: 13px * UiMetrics.scale;
+            icon-color: touch.has-hover ? #ffffff : #c9d1d9;
+        }
+
+        if root.icon-kind == "settings": SettingsIcon {
+            width: 14px * UiMetrics.scale;
+            height: 14px * UiMetrics.scale;
+            icon-color: touch.has-hover ? #ffffff : #c9d1d9;
+        }
+
+        if root.text != "": Text {
+            text: root.text;
+            color: touch.has-hover ? #ffffff : #c9d1d9;
+            font-size: 12px * UiMetrics.scale;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+component StatusZoomButton inherits Rectangle {
+    in property <string> text;
+    callback clicked();
+
+    height: 22px * UiMetrics.scale;
+    background: touch.pressed ? #30363d : (touch.has-hover ? #21262d : transparent);
+    border-radius: 4px * UiMetrics.scale;
+    border-width: 1px;
+    border-color: touch.has-hover ? #58a6ff : #30363d;
+
+    HorizontalLayout {
+        padding-left: 7px * UiMetrics.scale;
+        padding-right: 7px * UiMetrics.scale;
+        alignment: center;
+
+        Text {
+            text: root.text;
+            color: touch.has-hover ? #ffffff : #c9d1d9;
+            font-size: 12px * UiMetrics.scale;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+component ShortcutRow inherits HorizontalLayout {
+    in property <string> keys;
+    in property <string> description;
+
+    spacing: 12px * UiMetrics.scale;
+    alignment: start;
+
+    Rectangle {
+        width: 175px * UiMetrics.scale;
+        background: #0d1117;
+        border-radius: 4px * UiMetrics.scale;
+        border-width: 1px;
+        border-color: #30363d;
+        horizontal-stretch: 0;
+
+        HorizontalLayout {
+            padding-left: 8px * UiMetrics.scale;
+            padding-right: 8px * UiMetrics.scale;
+            padding-top: 3px * UiMetrics.scale;
+            padding-bottom: 3px * UiMetrics.scale;
+            alignment: center;
+
+            Text {
+                text: root.keys;
+                color: #58a6ff;
+                font-size: 11px * UiMetrics.scale;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+        }
+    }
+
+    Text {
+        text: root.description;
+        color: #c9d1d9;
+        font-size: 12px * UiMetrics.scale;
+        vertical-alignment: center;
+        wrap: word-wrap;
+        horizontal-stretch: 1;
+    }
+}
+
+component HelpModal inherits Rectangle {
+    callback close();
+
+    background: #000000aa;
+
+    // Clic en el fondo oscurecido cierra el modal
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    HorizontalLayout {
+        alignment: center;
+
+        VerticalLayout {
+            alignment: center;
+
+            Rectangle {
+                width: min(700px * UiMetrics.scale, root.width - 40px);
+                height: min(640px * UiMetrics.scale, root.height - 40px);
+                background: #161b22;
+                border-radius: 12px * UiMetrics.scale;
+                border-width: 1px;
+                border-color: #30363d;
+                drop-shadow-blur: 24px;
+                drop-shadow-color: #00000088;
+
+                // Absorb clicks inside the modal card so it does not close accidentally
+                TouchArea {
+                }
+
+                VerticalLayout {
+                    padding: 20px * UiMetrics.scale;
+                    spacing: 14px * UiMetrics.scale;
+
+                    // Cabecera del modal
+                    HorizontalLayout {
+                        alignment: space-between;
+                        vertical-stretch: 0;
+
+                        Text {
+                            text: I18n.help-title;
+                            color: #f0f6fc;
+                            font-size: 16px * UiMetrics.scale;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        ActionButton {
+                            text: "×";
+                            clicked => { root.close(); }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 1px;
+                        background: #21262d;
+                        vertical-stretch: 0;
+                    }
+
+                    // Scrollable content to support high UI scales without hiding buttons
+                    ScrollView {
+                        vertical-stretch: 1;
+
+                        VerticalLayout {
+                            spacing: 14px * UiMetrics.scale;
+                            padding-right: 8px * UiMetrics.scale;
+                            alignment: start;
+
+                            // Section 1: Kanban Markdown Syntax
+                            VerticalLayout {
+                                spacing: 6px * UiMetrics.scale;
+
+                                Text {
+                                    text: I18n.help-syntax-section;
+                                    color: #58a6ff;
+                                    font-size: 13px * UiMetrics.scale;
+                                    font-weight: 700;
+                                }
+
+                                Rectangle {
+                                    background: #0d1117;
+                                    border-radius: 6px * UiMetrics.scale;
+                                    border-width: 1px;
+                                    border-color: #30363d;
+
+                                    VerticalLayout {
+                                        padding: 12px * UiMetrics.scale;
+                                        spacing: 4px * UiMetrics.scale;
+
+                                        Text {
+                                            text: I18n.help-syntax-example;
+                                            color: #e6edf3;
+                                            font-family: "monospace";
+                                            font-size: 12px * UiMetrics.scale;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    text: I18n.help-syntax-note;
+                                    color: #8b949e;
+                                    font-size: 11px * UiMetrics.scale;
+                                    wrap: word-wrap;
+                                }
+                            }
+
+                            Rectangle {
+                                height: 1px;
+                                background: #21262d;
+                            }
+
+                            // Section 2: Keyboard shortcuts
+                            VerticalLayout {
+                                spacing: 6px * UiMetrics.scale;
+
+                                Text {
+                                    text: I18n.help-shortcuts-section;
+                                    color: #58a6ff;
+                                    font-size: 13px * UiMetrics.scale;
+                                    font-weight: 700;
+                                }
+
+                                VerticalLayout {
+                                    spacing: 6px * UiMetrics.scale;
+
+                                    ShortcutRow {
+                                        keys: "Ctrl + N";
+                                        description: I18n.help-shortcut-new;
+                                    }
+                                    ShortcutRow {
+                                        keys: "Ctrl + O";
+                                        description: I18n.help-shortcut-open;
+                                    }
+                                    ShortcutRow {
+                                        keys: "Ctrl + R";
+                                        description: I18n.help-shortcut-recents;
+                                    }
+                                    ShortcutRow {
+                                        keys: "Ctrl + ,";
+                                        description: I18n.help-shortcut-settings;
+                                    }
+                                    ShortcutRow {
+                                        keys: "← / →";
+                                        description: I18n.help-shortcut-cols;
+                                    }
+                                    ShortcutRow {
+                                        keys: "↑ / ↓";
+                                        description: I18n.help-shortcut-cards;
+                                    }
+                                    ShortcutRow {
+                                        keys: "Alt + ← / →";
+                                        description: I18n.help-shortcut-move;
+                                    }
+                                    ShortcutRow {
+                                        keys: "Alt + ↑ / ↓";
+                                        description: I18n.help-shortcut-reorder;
+                                    }
+                                    ShortcutRow {
+                                        keys: "Alt + Home / End";
+                                        description: I18n.help-shortcut-reorder-ends;
+                                    }
+                                    ShortcutRow {
+                                        keys: "Ctrl + Z / Ctrl + Y";
+                                        description: I18n.help-shortcut-undo-redo;
+                                    }
+                                    ShortcutRow {
+                                        keys: "Ctrl + + / - / 0";
+                                        description: I18n.help-shortcut-zoom;
+                                    }
+                                    ShortcutRow {
+                                        keys: "Alt + + / - / 0";
+                                        description: I18n.help-shortcut-ui-scale;
+                                    }
+                                    ShortcutRow {
+                                        keys: "F1  /  Esc";
+                                        description: I18n.help-shortcut-help;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Modal footer
+                    HorizontalLayout {
+                        alignment: end;
+                        padding-top: 4px * UiMetrics.scale;
+                        vertical-stretch: 0;
+
+                        ActionButton {
+                            text: I18n.modal-close-esc;
+                            clicked => { root.close(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component RecentsModal inherits Rectangle {
+    in property <[RecentItem]> items: [];
+    callback close();
+    callback open-recent(string);
+    callback open-new-window(string);
+
+    background: #000000aa;
+
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    HorizontalLayout {
+        alignment: center;
+
+        VerticalLayout {
+            alignment: center;
+
+            Rectangle {
+                width: min(640px * UiMetrics.scale, root.width - 40px);
+                height: min(480px * UiMetrics.scale, root.height - 40px);
+                background: #161b22;
+                border-radius: 12px * UiMetrics.scale;
+                border-width: 1px;
+                border-color: #30363d;
+                drop-shadow-blur: 24px;
+                drop-shadow-color: #00000088;
+
+                TouchArea {
+                }
+
+                VerticalLayout {
+                    padding: 20px * UiMetrics.scale;
+                    spacing: 14px * UiMetrics.scale;
+
+                    // Cabecera del modal
+                    HorizontalLayout {
+                        alignment: space-between;
+                        vertical-stretch: 0;
+
+                        HorizontalLayout {
+                            spacing: 8px * UiMetrics.scale;
+                            alignment: start;
+
+                            Text {
+                                text: "🕒";
+                                font-size: 16px * UiMetrics.scale;
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: I18n.recents-title;
+                                color: #f0f6fc;
+                                font-size: 16px * UiMetrics.scale;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        ActionButton {
+                            text: "×";
+                            clicked => { root.close(); }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 1px;
+                        background: #21262d;
+                        vertical-stretch: 0;
+                    }
+
+                    // Scrollable recent boards list
+                    ScrollView {
+                        vertical-stretch: 1;
+
+                        VerticalLayout {
+                            spacing: 8px * UiMetrics.scale;
+                            padding-right: 6px * UiMetrics.scale;
+                            alignment: start;
+
+                            if root.items.length == 0: VerticalLayout {
+                                padding-top: 16px * UiMetrics.scale;
+                                padding-bottom: 16px * UiMetrics.scale;
+                                alignment: center;
+                                spacing: 4px * UiMetrics.scale;
+
+                                Text {
+                                    text: I18n.recents-empty-title;
+                                    color: #8b949e;
+                                    font-size: 13px * UiMetrics.scale;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+
+                                Text {
+                                    text: I18n.recents-empty-subtitle;
+                                    color: #6e7681;
+                                    font-size: 11px * UiMetrics.scale;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                            }
+
+                            for item in root.items: Rectangle {
+                                background: #0d1117;
+                                border-radius: 6px * UiMetrics.scale;
+                                border-width: 1px;
+                                border-color: #30363d;
+                                height: 52px * UiMetrics.scale;
+
+                                HorizontalLayout {
+                                    padding-left: 12px * UiMetrics.scale;
+                                    padding-right: 12px * UiMetrics.scale;
+                                    alignment: space-between;
+                                    spacing: 10px * UiMetrics.scale;
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        spacing: 2px * UiMetrics.scale;
+                                        horizontal-stretch: 1;
+                                        min-width: 0px;
+
+                                        Text {
+                                            text: item.name;
+                                            color: #58a6ff;
+                                            font-size: 13px * UiMetrics.scale;
+                                            font-weight: 600;
+                                            overflow: elide;
+                                        }
+
+                                        Text {
+                                            text: item.path;
+                                            color: #8b949e;
+                                            font-size: 10px * UiMetrics.scale;
+                                            overflow: elide;
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: end;
+                                        spacing: 6px * UiMetrics.scale;
+
+                                        VerticalLayout {
+                                            alignment: center;
+
+                                            ActionButton {
+                                                text: I18n.recents-open;
+                                                clicked => {
+                                                    root.open-recent(item.path);
+                                                    root.close();
+                                                }
+                                            }
+                                        }
+
+                                        VerticalLayout {
+                                            alignment: center;
+
+                                            ActionButton {
+                                                text: I18n.recents-new-window;
+                                                clicked => {
+                                                    root.open-new-window(item.path);
+                                                    root.close();
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 1px;
+                        background: #21262d;
+                        vertical-stretch: 0;
+                    }
+
+                    // Pie del modal
+                    HorizontalLayout {
+                        alignment: space-between;
+                        vertical-stretch: 0;
+
+                        ActionButton {
+                            text: I18n.recents-independent-window;
+                            clicked => {
+                                root.open-new-window("");
+                                root.close();
+                            }
+                        }
+
+                        ActionButton {
+                            text: I18n.modal-close-esc;
+                            clicked => { root.close(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component SettingsModal inherits Rectangle {
+    in property <int> ui-scale-percent: 100;
+    in property <int> zoom-percent: 100;
+    in property <bool> allow-in-progress-checkbox: false;
+    callback close();
+    callback ui-scale-in();
+    callback ui-scale-out();
+    callback ui-scale-reset();
+    callback zoom-in();
+    callback zoom-out();
+    callback zoom-reset();
+    callback set-language(string);
+    callback set-allow-in-progress-checkbox(bool);
+
+    background: #000000aa;
+
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    HorizontalLayout {
+        alignment: center;
+
+        VerticalLayout {
+            alignment: center;
+
+            Rectangle {
+                width: min(540px * UiMetrics.scale, root.width - 40px);
+                height: min(500px * UiMetrics.scale, root.height - 40px);
+                background: #161b22;
+                border-radius: 12px * UiMetrics.scale;
+                border-width: 1px;
+                border-color: #30363d;
+                drop-shadow-blur: 24px;
+                drop-shadow-color: #00000088;
+
+                TouchArea {
+                }
+
+                VerticalLayout {
+                    padding: 20px * UiMetrics.scale;
+                    spacing: 14px * UiMetrics.scale;
+
+                    // Modal header
+                    HorizontalLayout {
+                        alignment: space-between;
+                        vertical-stretch: 0;
+
+                        HorizontalLayout {
+                            spacing: 8px * UiMetrics.scale;
+                            alignment: start;
+
+                            SettingsIcon {
+                                width: 16px * UiMetrics.scale;
+                                height: 16px * UiMetrics.scale;
+                                icon-color: #f0f6fc;
+                            }
+
+                            Text {
+                                text: I18n.settings-title;
+                                color: #f0f6fc;
+                                font-size: 16px * UiMetrics.scale;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        ActionButton {
+                            text: "×";
+                            clicked => { root.close(); }
+                        }
+                    }
+
+                    Rectangle {
+                        height: 1px;
+                        background: #21262d;
+                        vertical-stretch: 0;
+                    }
+
+                    ScrollView {
+                        vertical-stretch: 1;
+
+                        VerticalLayout {
+                            spacing: 12px * UiMetrics.scale;
+                            padding-right: 6px * UiMetrics.scale;
+                            alignment: start;
+
+                            // Section 1: UI Scale
+                            Rectangle {
+                                background: #0d1117;
+                                border-radius: 8px * UiMetrics.scale;
+                                border-width: 1px;
+                                border-color: #30363d;
+
+                                VerticalLayout {
+                                    padding: 14px * UiMetrics.scale;
+                                    spacing: 10px * UiMetrics.scale;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 12px * UiMetrics.scale;
+
+                                        VerticalLayout {
+                                            spacing: 4px * UiMetrics.scale;
+                                            horizontal-stretch: 1;
+
+                                            Text {
+                                                text: I18n.settings-ui-scale-title;
+                                                color: #f0f6fc;
+                                                font-size: 13px * UiMetrics.scale;
+                                                font-weight: 700;
+                                            }
+
+                                            Text {
+                                                text: I18n.settings-ui-scale-desc;
+                                                color: #8b949e;
+                                                font-size: 11px * UiMetrics.scale;
+                                                wrap: word-wrap;
+                                            }
+                                        }
+
+                                        HorizontalLayout {
+                                            spacing: 6px * UiMetrics.scale;
+                                            alignment: center;
+                                            horizontal-stretch: 0;
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: "−";
+                                                    clicked => { root.ui-scale-out(); }
+                                                }
+                                            }
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: root.ui-scale-percent + "%";
+                                                    clicked => { root.ui-scale-reset(); }
+                                                }
+                                            }
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: "+";
+                                                    clicked => { root.ui-scale-in(); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Section 2: Board Zoom (independent)
+                            Rectangle {
+                                background: #0d1117;
+                                border-radius: 8px * UiMetrics.scale;
+                                border-width: 1px;
+                                border-color: #30363d;
+
+                                VerticalLayout {
+                                    padding: 14px * UiMetrics.scale;
+                                    spacing: 10px * UiMetrics.scale;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 12px * UiMetrics.scale;
+
+                                        VerticalLayout {
+                                            spacing: 4px * UiMetrics.scale;
+                                            horizontal-stretch: 1;
+
+                                            Text {
+                                                text: I18n.settings-zoom-title;
+                                                color: #f0f6fc;
+                                                font-size: 13px * UiMetrics.scale;
+                                                font-weight: 700;
+                                            }
+
+                                            Text {
+                                                text: I18n.settings-zoom-desc;
+                                                color: #8b949e;
+                                                font-size: 11px * UiMetrics.scale;
+                                                wrap: word-wrap;
+                                            }
+                                        }
+
+                                        HorizontalLayout {
+                                            spacing: 6px * UiMetrics.scale;
+                                            alignment: center;
+                                            horizontal-stretch: 0;
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: "−";
+                                                    clicked => { root.zoom-out(); }
+                                                }
+                                            }
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: root.zoom-percent + "%";
+                                                    clicked => { root.zoom-reset(); }
+                                                }
+                                            }
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: "+";
+                                                    clicked => { root.zoom-in(); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Section 3: Language selector
+                            Rectangle {
+                                background: #0d1117;
+                                border-radius: 8px * UiMetrics.scale;
+                                border-width: 1px;
+                                border-color: #30363d;
+
+                                VerticalLayout {
+                                    padding: 14px * UiMetrics.scale;
+                                    spacing: 10px * UiMetrics.scale;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 12px * UiMetrics.scale;
+
+                                        VerticalLayout {
+                                            spacing: 4px * UiMetrics.scale;
+                                            horizontal-stretch: 1;
+
+                                            Text {
+                                                text: I18n.settings-language-title;
+                                                color: #f0f6fc;
+                                                font-size: 13px * UiMetrics.scale;
+                                                font-weight: 700;
+                                            }
+
+                                            Text {
+                                                text: I18n.settings-language-desc;
+                                                color: #8b949e;
+                                                font-size: 11px * UiMetrics.scale;
+                                                wrap: word-wrap;
+                                            }
+                                        }
+
+                                        HorizontalLayout {
+                                            spacing: 6px * UiMetrics.scale;
+                                            alignment: center;
+                                            horizontal-stretch: 0;
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: "English";
+                                                    active: I18n.current-language == "en";
+                                                    clicked => { root.set-language("en"); }
+                                                }
+                                            }
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: "Español";
+                                                    active: I18n.current-language == "es";
+                                                    clicked => { root.set-language("es"); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Section 4: In-Progress checkbox compatibility
+                            Rectangle {
+                                background: #0d1117;
+                                border-radius: 8px * UiMetrics.scale;
+                                border-width: 1px;
+                                border-color: #30363d;
+
+                                VerticalLayout {
+                                    padding: 14px * UiMetrics.scale;
+                                    spacing: 10px * UiMetrics.scale;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 12px * UiMetrics.scale;
+
+                                        VerticalLayout {
+                                            spacing: 4px * UiMetrics.scale;
+                                            horizontal-stretch: 1;
+
+                                            Text {
+                                                text: I18n.settings-in-progress-title;
+                                                color: #f0f6fc;
+                                                font-size: 13px * UiMetrics.scale;
+                                                font-weight: 700;
+                                            }
+
+                                            Text {
+                                                text: I18n.settings-in-progress-desc;
+                                                color: #8b949e;
+                                                font-size: 11px * UiMetrics.scale;
+                                                wrap: word-wrap;
+                                            }
+                                        }
+
+                                        HorizontalLayout {
+                                            spacing: 6px * UiMetrics.scale;
+                                            alignment: center;
+                                            horizontal-stretch: 0;
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: I18n.settings-in-progress-disabled;
+                                                    active: !root.allow-in-progress-checkbox;
+                                                    clicked => { root.set-allow-in-progress-checkbox(false); }
+                                                }
+                                            }
+
+                                            VerticalLayout {
+                                                alignment: center;
+                                                ActionButton {
+                                                    text: I18n.settings-in-progress-enabled;
+                                                    active: root.allow-in-progress-checkbox;
+                                                    clicked => { root.set-allow-in-progress-checkbox(true); }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Modal footer
+                    HorizontalLayout {
+                        alignment: space-between;
+                        vertical-stretch: 0;
+
+                        Text {
+                            text: I18n.settings-footer-hint;
+                            color: #8b949e;
+                            font-size: 11px * UiMetrics.scale;
+                            vertical-alignment: center;
+                        }
+
+                        ActionButton {
+                            text: I18n.modal-close-esc;
+                            clicked => { root.close(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component CardEditorField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: "";
+    in property <int> focus-trigger: 0;
+    out property <bool> has-field-focus: input.has-focus;
+    callback edited(string);
+    callback gained-focus();
+
+    public function focus-input() {
+        input.focus();
+    }
+
+    init => {
+        if (self.focus-trigger > 0) {
+            input.focus();
+        }
+    }
+
+    changed focus-trigger => {
+        if (self.focus-trigger > 0) {
+            input.focus();
+        }
+    }
+
+    height: 34px * UiMetrics.scale;
+    background: #0d1117;
+    border-radius: 6px * UiMetrics.scale;
+    border-width: 1px;
+    border-color: input.has-focus ? #58a6ff : #30363d;
+
+    if root.text == "" && root.placeholder != "": Text {
+        x: 10px * UiMetrics.scale;
+        width: parent.width - 20px * UiMetrics.scale;
+        height: parent.height;
+        text: root.placeholder;
+        color: #484f58;
+        font-size: 13px * UiMetrics.scale;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    input := TextInput {
+        x: 10px * UiMetrics.scale;
+        width: parent.width - 20px * UiMetrics.scale;
+        height: parent.height;
+        text <=> root.text;
+        color: #f0f6fc;
+        font-size: 13px * UiMetrics.scale;
+        vertical-alignment: center;
+        single-line: true;
+        edited => { root.edited(self.text); }
+        changed has-focus => {
+            if (self.has-focus) {
+                root.gained-focus();
+            }
+        }
+    }
+}
+
+component CardEditorModal inherits Rectangle {
+    in property <bool> is-edit: false;
+    in property <bool> allow-in-progress-checkbox: false;
+    in property <[ColumnData]> columns: [];
+    in-out property <int> col-index: 0;
+    in-out property <string> card-title: "";
+    in-out property <string> card-id: "";
+    in-out property <string> card-status: "Todo";
+    in property <[PropertyDraft]> props: [];
+    in property <string> error-message: "";
+    in-out property <bool> confirm-delete: false;
+
+    private property <int> active-prop-index: -1;
+    private property <bool> active-prop-is-value: false;
+    private property <int> prop-focus-seq: 0;
+
+    callback close();
+    callback save();
+    callback delete-card();
+    callback auto-id();
+    callback add-prop();
+    callback remove-prop(int);
+    callback prop-key-changed(int, string);
+    callback prop-value-changed(int, string);
+
+    function focus-prop(idx: int, is-val: bool) {
+        root.active-prop-index = idx;
+        root.active-prop-is-value = is-val;
+        root.prop-focus-seq += 1;
+    }
+
+    function focus-next-field() {
+        if (title_field.has-field-focus) {
+            id_field.focus-input();
+        } else if (id_field.has-field-focus) {
+            if (root.props.length > 0) {
+                root.focus-prop(0, false);
+            } else {
+                title_field.focus-input();
+            }
+        } else if (root.active-prop-index >= 0 && root.active-prop-index < root.props.length) {
+            if (!root.active-prop-is-value) {
+                root.focus-prop(root.active-prop-index, true);
+            } else if (root.active-prop-index + 1 < root.props.length) {
+                root.focus-prop(root.active-prop-index + 1, false);
+            } else {
+                title_field.focus-input();
+            }
+        } else {
+            title_field.focus-input();
+        }
+    }
+
+    function focus-prev-field() {
+        if (title_field.has-field-focus) {
+            if (root.props.length > 0) {
+                root.focus-prop(root.props.length - 1, true);
+            } else {
+                id_field.focus-input();
+            }
+        } else if (id_field.has-field-focus) {
+            title_field.focus-input();
+        } else if (root.active-prop-index >= 0 && root.active-prop-index < root.props.length) {
+            if (root.active-prop-is-value) {
+                root.focus-prop(root.active-prop-index, false);
+            } else if (root.active-prop-index > 0) {
+                root.focus-prop(root.active-prop-index - 1, true);
+            } else {
+                id_field.focus-input();
+            }
+        } else {
+            title_field.focus-input();
+        }
+    }
+
+    init => {
+        title_field.focus-input();
+    }
+
+    background: #00000099;
+
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    modal_focus := FocusScope {
+        width: min(560px * UiMetrics.scale, root.width - 32px);
+        height: min(620px * UiMetrics.scale, root.height - 32px);
+
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.close();
+                return accept;
+            }
+            if (event.text == Key.Return && event.modifiers.control) {
+                root.save();
+                return accept;
+            }
+            if (event.text == Key.Backtab || (event.text == Key.Tab && event.modifiers.shift)) {
+                root.focus-prev-field();
+                return accept;
+            }
+            if (event.text == Key.Tab && !event.modifiers.control && !event.modifiers.alt) {
+                root.focus-next-field();
+                return accept;
+            }
+            return reject;
+        }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #161b22;
+        border-radius: 12px * UiMetrics.scale;
+        border-width: 1px;
+        border-color: #30363d;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000088;
+
+        TouchArea {
+            clicked => { modal_focus.focus(); }
+        }
+
+        VerticalLayout {
+            padding: 18px * UiMetrics.scale;
+            spacing: 12px * UiMetrics.scale;
+
+            // Header
+            HorizontalLayout {
+                alignment: space-between;
+                vertical-stretch: 0;
+
+                Text {
+                    text: root.is-edit ? I18n.card-editor-edit-title : I18n.card-editor-create-title;
+                    color: #f0f6fc;
+                    font-size: 17px * UiMetrics.scale;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                ActionButton {
+                    text: I18n.card-editor-cancel;
+                    clicked => { root.close(); }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: #21262d;
+                vertical-stretch: 0;
+            }
+
+            // Scrollable form body
+            ScrollView {
+                vertical-stretch: 1;
+
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 12px * UiMetrics.scale;
+                    padding-right: 6px * UiMetrics.scale;
+
+                    // Column selector
+                    VerticalLayout {
+                        vertical-stretch: 0;
+                        spacing: 6px * UiMetrics.scale;
+
+                        Text {
+                            text: I18n.card-editor-column-label;
+                            color: #8b949e;
+                            font-size: 12px * UiMetrics.scale;
+                            font-weight: 600;
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px * UiMetrics.scale;
+                            alignment: start;
+
+                            for col[idx] in root.columns: Rectangle {
+                                height: 28px * UiMetrics.scale;
+                                background: root.col-index == idx ? #1f6feb : (col_pill_touch.has-hover ? #30363d : #21262d);
+                                border-radius: 6px * UiMetrics.scale;
+                                border-width: 1px;
+                                border-color: root.col-index == idx ? #58a6ff : #30363d;
+
+                                HorizontalLayout {
+                                    padding-left: 10px * UiMetrics.scale;
+                                    padding-right: 10px * UiMetrics.scale;
+
+                                    Text {
+                                        text: col.name;
+                                        color: #f0f6fc;
+                                        font-size: 12px * UiMetrics.scale;
+                                        font-weight: root.col-index == idx ? 700 : 500;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                col_pill_touch := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        root.col-index = idx;
+                                        if (root.card-status != "InProgress") {
+                                            if (col.name == "Done" || col.name == "Hecho" || col.name == "Completado") {
+                                                root.card-status = "Done";
+                                            } else {
+                                                root.card-status = "Todo";
+                                            }
+                                        }
+                                        modal_focus.focus();
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Title
+                    VerticalLayout {
+                        vertical-stretch: 0;
+                        spacing: 6px * UiMetrics.scale;
+
+                        Text {
+                            text: I18n.card-editor-title-label;
+                            color: #8b949e;
+                            font-size: 12px * UiMetrics.scale;
+                            font-weight: 600;
+                        }
+
+                        title_field := CardEditorField {
+                            text <=> root.card-title;
+                            placeholder: I18n.card-editor-title-placeholder;
+                            gained-focus => { root.active-prop-index = -1; }
+                        }
+                    }
+
+                    // ID + Status
+                    HorizontalLayout {
+                        vertical-stretch: 0;
+                        spacing: 12px * UiMetrics.scale;
+
+                        VerticalLayout {
+                            spacing: 6px * UiMetrics.scale;
+                            horizontal-stretch: 1;
+
+                            Text {
+                                text: I18n.card-editor-id-label;
+                                color: #8b949e;
+                                font-size: 12px * UiMetrics.scale;
+                                font-weight: 600;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px * UiMetrics.scale;
+
+                                id_field := CardEditorField {
+                                    horizontal-stretch: 1;
+                                    text <=> root.card-id;
+                                    placeholder: I18n.card-editor-id-placeholder;
+                                    gained-focus => { root.active-prop-index = -1; }
+                                }
+
+                                ActionButton {
+                                    text: I18n.card-editor-id-auto;
+                                    clicked => {
+                                        root.auto-id();
+                                        id_field.focus-input();
+                                    }
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                            spacing: 6px * UiMetrics.scale;
+                            horizontal-stretch: 0;
+
+                            Text {
+                                text: I18n.card-editor-status-label;
+                                color: #8b949e;
+                                font-size: 12px * UiMetrics.scale;
+                                font-weight: 600;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px * UiMetrics.scale;
+
+                                ActionButton {
+                                    text: I18n.card-editor-status-todo;
+                                    active: root.card-status == "Todo";
+                                    clicked => {
+                                        root.card-status = "Todo";
+                                        modal_focus.focus();
+                                    }
+                                }
+
+                                if root.allow-in-progress-checkbox || root.card-status == "InProgress": ActionButton {
+                                    text: I18n.card-editor-status-in-progress;
+                                    active: root.card-status == "InProgress";
+                                    clicked => {
+                                        root.card-status = "InProgress";
+                                        modal_focus.focus();
+                                    }
+                                }
+
+                                ActionButton {
+                                    text: I18n.card-editor-status-done;
+                                    active: root.card-status == "Done";
+                                    clicked => {
+                                        root.card-status = "Done";
+                                        modal_focus.focus();
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Properties
+                    VerticalLayout {
+                        vertical-stretch: 0;
+                        spacing: 8px * UiMetrics.scale;
+
+                        HorizontalLayout {
+                            alignment: space-between;
+
+                            Text {
+                                text: I18n.card-editor-props-label;
+                                color: #8b949e;
+                                font-size: 12px * UiMetrics.scale;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+
+                            add_prop_btn := ActionButton {
+                                text: I18n.card-editor-prop-add;
+                                clicked => {
+                                    root.add-prop();
+                                    if (root.props.length > 0) {
+                                        root.focus-prop(root.props.length - 1, false);
+                                    } else {
+                                        modal_focus.focus();
+                                    }
+                                }
+                            }
+                        }
+
+                        for prop[p_idx] in root.props: HorizontalLayout {
+                            spacing: 8px * UiMetrics.scale;
+
+                            CardEditorField {
+                                horizontal-stretch: 1;
+                                text: prop.key;
+                                placeholder: I18n.card-editor-prop-key-placeholder;
+                                focus-trigger: (root.active-prop-index == p_idx && !root.active-prop-is-value) ? root.prop-focus-seq : 0;
+                                edited(val) => { root.prop-key-changed(p_idx, val); }
+                                gained-focus => {
+                                    root.active-prop-index = p_idx;
+                                    root.active-prop-is-value = false;
+                                }
+                            }
+
+                            CardEditorField {
+                                horizontal-stretch: 1;
+                                text: prop.value;
+                                placeholder: I18n.card-editor-prop-value-placeholder;
+                                focus-trigger: (root.active-prop-index == p_idx && root.active-prop-is-value) ? root.prop-focus-seq : 0;
+                                edited(val) => { root.prop-value-changed(p_idx, val); }
+                                gained-focus => {
+                                    root.active-prop-index = p_idx;
+                                    root.active-prop-is-value = true;
+                                }
+                            }
+
+                            Rectangle {
+                                width: 32px * UiMetrics.scale;
+                                height: 34px * UiMetrics.scale;
+                                background: rm_prop_touch.has-hover ? #da3633 : #21262d;
+                                border-radius: 6px * UiMetrics.scale;
+                                border-width: 1px;
+                                border-color: rm_prop_touch.has-hover ? #f85149 : #30363d;
+
+                                TrashIcon {
+                                    width: 12px * UiMetrics.scale;
+                                    height: 12px * UiMetrics.scale;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                    icon-color: #f0f6fc;
+                                }
+
+                                rm_prop_touch := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => {
+                                        root.remove-prop(p_idx);
+                                        root.active-prop-index = -1;
+                                        modal_focus.focus();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Inline error banner
+            if root.error-message != "": Rectangle {
+                background: #3d1418;
+                border-radius: 6px * UiMetrics.scale;
+                border-width: 1px;
+                border-color: #f85149;
+                vertical-stretch: 0;
+
+                HorizontalLayout {
+                    padding: 8px * UiMetrics.scale;
+
+                    Text {
+                        text: root.error-message;
+                        color: #ffa198;
+                        font-size: 12px * UiMetrics.scale;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: #21262d;
+                vertical-stretch: 0;
+            }
+
+            // Footer actions
+            HorizontalLayout {
+                alignment: space-between;
+                vertical-stretch: 0;
+
+                HorizontalLayout {
+                    spacing: 8px * UiMetrics.scale;
+
+                    if root.is-edit && !root.confirm-delete: Rectangle {
+                        height: 32px * UiMetrics.scale;
+                        background: del_touch.has-hover ? #da3633 : #21262d;
+                        border-radius: 6px * UiMetrics.scale;
+                        border-width: 1px;
+                        border-color: del_touch.has-hover ? #f85149 : #30363d;
+
+                        HorizontalLayout {
+                            padding-left: 12px * UiMetrics.scale;
+                            padding-right: 12px * UiMetrics.scale;
+
+                            Text {
+                                text: I18n.card-editor-delete;
+                                color: #ffa198;
+                                font-size: 12px * UiMetrics.scale;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        del_touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.confirm-delete = true; }
+                        }
+                    }
+
+                    if root.is-edit && root.confirm-delete: Rectangle {
+                        height: 32px * UiMetrics.scale;
+                        background: confirm_del_touch.has-hover ? #f85149 : #da3633;
+                        border-radius: 6px * UiMetrics.scale;
+                        border-width: 1px;
+                        border-color: #ffa198;
+
+                        HorizontalLayout {
+                            padding-left: 12px * UiMetrics.scale;
+                            padding-right: 12px * UiMetrics.scale;
+
+                            Text {
+                                text: I18n.card-editor-delete-confirm;
+                                color: #ffffff;
+                                font-size: 12px * UiMetrics.scale;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        confirm_del_touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.delete-card(); }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px * UiMetrics.scale;
+
+                    ActionButton {
+                        text: I18n.card-editor-cancel;
+                        clicked => { root.close(); }
+                    }
+
+                    Rectangle {
+                        height: 32px * UiMetrics.scale;
+                        background: save_touch.has-hover ? #2ea043 : #238636;
+                        border-radius: 6px * UiMetrics.scale;
+                        border-width: 1px;
+                        border-color: #3fb950;
+
+                        HorizontalLayout {
+                            padding-left: 16px * UiMetrics.scale;
+                            padding-right: 16px * UiMetrics.scale;
+
+                            Text {
+                                text: I18n.card-editor-save;
+                                color: #ffffff;
+                                font-size: 12px * UiMetrics.scale;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        save_touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.save(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    }
+}
+
+component StructureModal inherits Rectangle {
+    in-out property <string> mode: "rename-board";
+    in-out property <bool> can-delete: false;
+    in-out property <string> input-value: "";
+    in property <string> error-message: "";
+    in-out property <bool> confirm-delete: false;
+
+    callback close();
+    callback save();
+    callback delete-column();
+
+    init => {
+        name_field.focus-input();
+    }
+
+    background: #0d1117cc;
+
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    modal_focus := FocusScope {
+        width: min(460px * UiMetrics.scale, parent.width - 32px);
+        height: content_col.preferred-height;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.close();
+                return accept;
+            }
+            if (event.text == Key.Return && event.modifiers.control) {
+                root.save();
+                return accept;
+            }
+            if (event.text == Key.Tab || event.text == Key.Backtab) {
+                name_field.focus-input();
+                return accept;
+            }
+            return reject;
+        }
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #161b22;
+        border-radius: 12px * UiMetrics.scale;
+        border-width: 1px;
+        border-color: #30363d;
+        drop-shadow-blur: 24px;
+        drop-shadow-color: #00000099;
+
+        TouchArea {
+            clicked => { modal_focus.focus(); }
+        }
+
+        content_col := VerticalLayout {
+            padding: 18px * UiMetrics.scale;
+            spacing: 12px * UiMetrics.scale;
+
+            HorizontalLayout {
+                alignment: space-between;
+
+                Text {
+                    text: root.mode == "rename-board"
+                        ? I18n.structure-rename-board-title
+                        : (root.mode == "add-column"
+                            ? I18n.structure-add-column-title
+                            : I18n.structure-edit-column-title);
+                    color: #f0f6fc;
+                    font-size: 16px * UiMetrics.scale;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                ActionButton {
+                    text: I18n.modal-close-esc;
+                    clicked => { root.close(); }
+                }
+            }
+
+            Rectangle { height: 1px; background: #21262d; }
+
+            VerticalLayout {
+                spacing: 6px * UiMetrics.scale;
+
+                Text {
+                    text: root.mode == "rename-board"
+                        ? I18n.structure-board-title-label
+                        : I18n.structure-column-name-label;
+                    color: #c9d1d9;
+                    font-size: 12px * UiMetrics.scale;
+                    font-weight: 600;
+                }
+
+                name_field := CardEditorField {
+                    text <=> root.input-value;
+                    placeholder: root.mode == "rename-board"
+                        ? I18n.structure-board-title-placeholder
+                        : I18n.structure-column-name-placeholder;
+                }
+            }
+
+            if root.mode == "edit-column" && !root.can-delete: Text {
+                text: I18n.structure-non-empty-hint;
+                color: #8b949e;
+                font-size: 11px * UiMetrics.scale;
+                wrap: word-wrap;
+            }
+
+            if root.error-message != "": Rectangle {
+                background: #3d1418;
+                border-radius: 6px * UiMetrics.scale;
+                border-width: 1px;
+                border-color: #f85149;
+
+                HorizontalLayout {
+                    padding: 8px * UiMetrics.scale;
+                    Text {
+                        text: root.error-message;
+                        color: #ffb3ad;
+                        font-size: 12px * UiMetrics.scale;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            Rectangle { height: 1px; background: #21262d; }
+
+            HorizontalLayout {
+                alignment: space-between;
+                spacing: 8px * UiMetrics.scale;
+
+                HorizontalLayout {
+                    spacing: 6px * UiMetrics.scale;
+
+                    if root.mode == "edit-column" && root.can-delete: Rectangle {
+                        background: del_col_touch.has-hover ? #da3633 : (root.confirm-delete ? #b62324 : #21262d);
+                        border-radius: 6px * UiMetrics.scale;
+                        border-width: 1px;
+                        border-color: root.confirm-delete ? #f85149 : #30363d;
+
+                        HorizontalLayout {
+                            padding-left: 10px * UiMetrics.scale;
+                            padding-right: 10px * UiMetrics.scale;
+                            padding-top: 6px * UiMetrics.scale;
+                            padding-bottom: 6px * UiMetrics.scale;
+
+                            Text {
+                                text: root.confirm-delete ? I18n.structure-delete-column-confirm : I18n.structure-delete-column;
+                                color: root.confirm-delete ? #ffffff : #f85149;
+                                font-size: 12px * UiMetrics.scale;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        del_col_touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => {
+                                if (!root.confirm-delete) {
+                                    root.confirm-delete = true;
+                                } else {
+                                    root.delete-column();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 8px * UiMetrics.scale;
+
+                    ActionButton {
+                        text: I18n.structure-cancel;
+                        clicked => { root.close(); }
+                    }
+
+                    Rectangle {
+                        background: save_col_touch.has-hover ? #2ea043 : #238636;
+                        border-radius: 6px * UiMetrics.scale;
+                        border-width: 1px;
+                        border-color: #3fb950;
+
+                        HorizontalLayout {
+                            padding-left: 14px * UiMetrics.scale;
+                            padding-right: 14px * UiMetrics.scale;
+                            padding-top: 6px * UiMetrics.scale;
+                            padding-bottom: 6px * UiMetrics.scale;
+
+                            Text {
+                                text: I18n.structure-save;
+                                color: #ffffff;
+                                font-size: 12px * UiMetrics.scale;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        save_col_touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.save(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "kanban_viewer" + (file-name != "" ? " - " + file-name : "");
+    min-width: 800px;
+    min-height: 550px;
+    preferred-width: 1100px;
+    preferred-height: 700px;
+    background: #0d1117;
+
+    in property <bool> has-board: false;
+    in property <string> file-name: "";
+    in property <string> file-path: "";
+    in property <string> status-message: "";
+    in property <string> board-title: "kanban_viewer - Agile Backlog & Kanban";
+    in property <int> total-cards-count: 0;
+    in property <[ColumnData]> columns: [];
+    in property <int> zoom-percent: 100;
+    in property <float> zoom-factor: 1.0;
+    in property <int> ui-scale-percent: 100;
+    in property <float> ui-scale-factor: 1.0;
+    in property <[RecentItem]> recent-items: [];
+
+    callback new-file-clicked();
+    callback open-file-clicked();
+    callback open-recent-file(string);
+    callback open-new-window(string);
+    callback zoom-in();
+    callback zoom-out();
+    callback zoom-reset();
+    callback ui-scale-in();
+    callback ui-scale-out();
+    callback ui-scale-reset();
+    callback move-card-left(int, int);
+    callback move-card-right(int, int);
+    callback move-card-up(int, int);
+    callback move-card-down(int, int);
+    callback move-card-top(int, int);
+    callback move-card-bottom(int, int);
+    callback undo-requested();
+    callback redo-requested();
+    callback set-language(string);
+    callback set-allow-in-progress-checkbox(bool);
+    callback open-create-card(int);
+    callback open-edit-card(int, int);
+    callback card-editor-auto-id();
+    callback card-editor-add-prop();
+    callback card-editor-remove-prop(int);
+    callback card-editor-prop-key-changed(int, string);
+    callback card-editor-prop-value-changed(int, string);
+    callback card-editor-save();
+    callback card-editor-delete();
+    callback open-rename-board();
+    callback open-add-column();
+    callback open-edit-column(int);
+    callback structure-modal-save();
+    callback structure-modal-delete-column();
+    callback move-column-left(int);
+    callback move-column-right(int);
+
+    in-out property <int> active-col: 0;
+    in-out property <int> active-card: -1;
+    out property <length> key-scroll-step: 0px;
+    out property <length> board-scroll-x: 0px;
+    out property <bool> show-help-modal: false;
+    out property <bool> show-recents-modal: false;
+    out property <bool> show-settings-modal: false;
+    in-out property <bool> show-card-editor-modal: false;
+    in-out property <bool> allow-in-progress-checkbox: false;
+    in-out property <bool> card-editor-is-edit: false;
+    in-out property <int> card-editor-col-index: 0;
+    in-out property <int> card-editor-card-index: -1;
+    in-out property <string> card-editor-title: "";
+    in-out property <string> card-editor-id: "";
+    in-out property <string> card-editor-status: "Todo";
+    in-out property <[PropertyDraft]> card-editor-props: [];
+    in-out property <string> card-editor-error: "";
+    in-out property <bool> card-editor-confirm-delete: false;
+    in-out property <bool> show-structure-modal: false;
+    in-out property <string> structure-modal-mode: "rename-board";
+    in-out property <int> structure-modal-col-index: -1;
+    in-out property <bool> structure-modal-can-delete: false;
+    in-out property <string> structure-modal-input: "";
+    in-out property <string> structure-modal-error: "";
+    in-out property <bool> structure-modal-confirm-delete: false;
+    out property <length> active-col-scroll-y: 0px;
+
+    public function clamp-board-scroll() {
+        let min_scroll = min(0px, board_viewport.width - board_viewport.total-columns-width);
+        root.board-scroll-x = max(min_scroll, min(0px, root.board-scroll-x));
+    }
+
+    // Smoothly scroll board-scroll-x so the given column is 100% visible
+    public function scroll-to-column(idx: int) {
+        root.clamp-board-scroll();
+        let pad = board_viewport.board-pad;
+        let col_left = pad + idx * board_viewport.col-step;
+        let col_right = col_left + board_viewport.col-width;
+        let min_scroll = min(0px, board_viewport.width - board_viewport.total-columns-width);
+
+        // If the column is hidden to the left of the viewport
+        if (col_left < -root.board-scroll-x + pad) {
+            root.board-scroll-x = min(0px, -(col_left - pad));
+        }
+        // If the column is clipped or beyond the right edge of the viewport
+        if (col_right > -root.board-scroll-x + board_viewport.width - pad) {
+            root.board-scroll-x = max(min_scroll, board_viewport.width - col_right - pad);
+        }
+    }
+
+    changed zoom-factor => {
+        let min_scroll = min(0px, board_viewport.width - board_viewport.total-columns-width);
+        root.board-scroll-x = max(min_scroll, min(0px, root.board-scroll-x));
+        if (root.has-board && root.columns.length > 0) {
+            root.scroll-to-column(min(root.active-col, root.columns.length - 1));
+        }
+    }
+
+    changed show-card-editor-modal => {
+        if (!root.show-card-editor-modal) {
+            focus_scope.focus();
+        }
+    }
+
+    changed show-structure-modal => {
+        if (!root.show-structure-modal) {
+            focus_scope.focus();
+        }
+    }
+
+    forward-focus: focus_scope;
+
+    focus_scope := FocusScope {
+        key-pressed(event) => {
+            if (root.show-card-editor-modal) {
+                if (event.text == Key.Escape) {
+                    root.show-card-editor-modal = false;
+                } else if (event.text == Key.Return && event.modifiers.control) {
+                    root.card-editor-save();
+                }
+                return accept;
+            }
+            if (root.show-structure-modal) {
+                if (event.text == Key.Escape) {
+                    root.show-structure-modal = false;
+                } else if (event.text == Key.Return && event.modifiers.control) {
+                    root.structure-modal-save();
+                }
+                return accept;
+            }
+            if (event.text == Key.F1) {
+                root.show-help-modal = !root.show-help-modal;
+                return accept;
+            }
+            if (root.show-help-modal) {
+                if (event.text == Key.Escape) {
+                    root.show-help-modal = false;
+                }
+                return accept;
+            }
+            if ((event.text == "r" || event.text == "R") && event.modifiers.control) {
+                root.show-recents-modal = !root.show-recents-modal;
+                return accept;
+            }
+            if (root.show-recents-modal) {
+                if (event.text == Key.Escape) {
+                    root.show-recents-modal = false;
+                }
+                return accept;
+            }
+            if (event.text == "," && event.modifiers.control && !event.modifiers.alt) {
+                root.show-settings-modal = !root.show-settings-modal;
+                return accept;
+            }
+            if ((event.text == "+" || event.text == "=") && !event.modifiers.control && event.modifiers.alt) {
+                root.ui-scale-in();
+                return accept;
+            }
+            if ((event.text == "-" || event.text == "_") && !event.modifiers.control && event.modifiers.alt) {
+                root.ui-scale-out();
+                return accept;
+            }
+            if (event.text == "0" && !event.modifiers.control && event.modifiers.alt) {
+                root.ui-scale-reset();
+                return accept;
+            }
+            if (root.show-settings-modal) {
+                if (event.text == Key.Escape) {
+                    root.show-settings-modal = false;
+                } else if ((event.text == "+" || event.text == "=") && event.modifiers.control && !event.modifiers.alt) {
+                    root.zoom-in();
+                } else if ((event.text == "-" || event.text == "_") && event.modifiers.control && !event.modifiers.alt) {
+                    root.zoom-out();
+                } else if (event.text == "0" && event.modifiers.control && !event.modifiers.alt) {
+                    root.zoom-reset();
+                }
+                return accept;
+            }
+            if ((event.text == "n" || event.text == "N") && event.modifiers.control) {
+                root.new-file-clicked();
+                return accept;
+            }
+            if ((event.text == "o" || event.text == "O") && event.modifiers.control) {
+                root.open-file-clicked();
+                return accept;
+            }
+            if ((event.text == "+" || event.text == "=") && event.modifiers.control && !event.modifiers.alt) {
+                root.zoom-in();
+                return accept;
+            }
+            if ((event.text == "-" || event.text == "_") && event.modifiers.control && !event.modifiers.alt) {
+                root.zoom-out();
+                return accept;
+            }
+            if (event.text == "0" && event.modifiers.control && !event.modifiers.alt) {
+                root.zoom-reset();
+                return accept;
+            }
+            if (!root.has-board || root.columns.length == 0) {
+                return reject;
+            }
+            if ((event.text == "z" || event.text == "Z") && event.modifiers.control && !event.modifiers.shift) {
+                root.undo-requested();
+                return accept;
+            }
+            if (((event.text == "y" || event.text == "Y") && event.modifiers.control) || ((event.text == "z" || event.text == "Z") && event.modifiers.control && event.modifiers.shift)) {
+                root.redo-requested();
+                return accept;
+            }
+            if (event.text == Key.LeftArrow && event.modifiers.alt) {
+                if (root.active-card >= 0) {
+                    root.move-card-left(root.active-col, root.active-card);
+                }
+                return accept;
+            }
+            if (event.text == Key.RightArrow && event.modifiers.alt) {
+                if (root.active-card >= 0) {
+                    root.move-card-right(root.active-col, root.active-card);
+                }
+                return accept;
+            }
+            if (event.text == Key.UpArrow && event.modifiers.alt) {
+                if (root.active-card >= 0) {
+                    root.move-card-up(root.active-col, root.active-card);
+                }
+                return accept;
+            }
+            if (event.text == Key.DownArrow && event.modifiers.alt) {
+                if (root.active-card >= 0) {
+                    root.move-card-down(root.active-col, root.active-card);
+                }
+                return accept;
+            }
+            if (event.text == Key.Home && event.modifiers.alt) {
+                if (root.active-card >= 0) {
+                    root.move-card-top(root.active-col, root.active-card);
+                }
+                return accept;
+            }
+            if (event.text == Key.End && event.modifiers.alt) {
+                if (root.active-card >= 0) {
+                    root.move-card-bottom(root.active-col, root.active-card);
+                }
+                return accept;
+            }
+            if (event.text == Key.LeftArrow) {
+                root.active-col = max(0, root.active-col - 1);
+                if (root.columns[root.active-col].cards.length == 0) {
+                    root.active-card = -1;
+                } else if (root.active-card >= root.columns[root.active-col].cards.length) {
+                    root.active-card = root.columns[root.active-col].cards.length - 1;
+                }
+                root.scroll-to-column(root.active-col);
+                return accept;
+            }
+            if (event.text == Key.RightArrow) {
+                root.active-col = min(root.columns.length - 1, root.active-col + 1);
+                if (root.columns[root.active-col].cards.length == 0) {
+                    root.active-card = -1;
+                } else if (root.active-card >= root.columns[root.active-col].cards.length) {
+                    root.active-card = root.columns[root.active-col].cards.length - 1;
+                }
+                root.scroll-to-column(root.active-col);
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                root.key-scroll-step = (root.key-scroll-step == -100px) ? -100.001px : -100px;
+                return accept;
+            }
+            if (event.text == Key.DownArrow) {
+                root.key-scroll-step = (root.key-scroll-step == 100px) ? 100.001px : 100px;
+                return accept;
+            }
+            return reject;
+        }
+
+        VerticalLayout {
+            padding: 0px;
+
+            // 1. Top bar with title and actions
+            Rectangle {
+                background: #0d1117;
+                vertical-stretch: 0;
+
+                HorizontalLayout {
+                    padding-left: 14px * UiMetrics.scale;
+                    padding-right: 14px * UiMetrics.scale;
+                    padding-top: 10px * UiMetrics.scale;
+                    padding-bottom: 10px * UiMetrics.scale;
+                    spacing: 12px * UiMetrics.scale;
+                    alignment: space-between;
+
+                    // Left side: ellipsizable title + filename badge
+                    HorizontalLayout {
+                        spacing: 10px * UiMetrics.scale;
+                        alignment: start;
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+
+                        Text {
+                            text: root.has-board ? board-title : "kanban_viewer";
+                            color: #f0f6fc;
+                            font-size: 15px * UiMetrics.scale;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        if root.has-board: Rectangle {
+                            width: 22px * UiMetrics.scale;
+                            height: 22px * UiMetrics.scale;
+                            background: rename_board_touch.has-hover ? #30363d : #161b22;
+                            border-radius: 4px * UiMetrics.scale;
+                            border-width: 1px;
+                            border-color: rename_board_touch.has-hover ? #58a6ff : #30363d;
+
+                            EditIcon {
+                                width: 11px * UiMetrics.scale;
+                                height: 11px * UiMetrics.scale;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                icon-color: #c9d1d9;
+                            }
+
+                            rename_board_touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.open-rename-board(); }
+                            }
+                        }
+
+                        if root.file-name != "": Rectangle {
+                            background: #161b22;
+                            border-radius: 4px * UiMetrics.scale;
+                            border-width: 1px;
+                            border-color: #30363d;
+                            vertical-stretch: 0;
+                            horizontal-stretch: 0;
+
+                            HorizontalLayout {
+                                padding-left: 8px * UiMetrics.scale;
+                                padding-right: 8px * UiMetrics.scale;
+                                padding-top: 3px * UiMetrics.scale;
+                                padding-bottom: 3px * UiMetrics.scale;
+
+                                Text {
+                                    text: root.file-name;
+                                    color: #58a6ff;
+                                    font-size: 11px * UiMetrics.scale;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    // Right side: window actions (concise labels to fit 800px up to 150% UI Scale)
+                    HorizontalLayout {
+                        spacing: 6px * UiMetrics.scale;
+                        alignment: end;
+                        horizontal-stretch: 0;
+
+                        if root.has-board && root.columns.length > 0: ActionButton {
+                            text: I18n.toolbar-new-card;
+                            clicked => { root.open-create-card(root.active-col); }
+                        }
+
+                        if root.has-board: ActionButton {
+                            text: I18n.toolbar-new-column;
+                            clicked => { root.open-add-column(); }
+                        }
+
+                        ActionButton {
+                            icon-kind: "new";
+                            text: I18n.toolbar-new;
+                            clicked => { root.new-file-clicked(); }
+                        }
+
+                        ActionButton {
+                            icon-kind: "open";
+                            text: I18n.toolbar-open;
+                            clicked => { root.open-file-clicked(); }
+                        }
+
+                        ActionButton {
+                            text: I18n.toolbar-recents;
+                            clicked => { root.show-recents-modal = !root.show-recents-modal; }
+                        }
+
+                        ActionButton {
+                            text: I18n.toolbar-window;
+                            clicked => { root.open-new-window(root.file-path); }
+                        }
+
+                        ActionButton {
+                            icon-kind: "settings";
+                            clicked => { root.show-settings-modal = !root.show-settings-modal; }
+                        }
+
+                        ActionButton {
+                            text: "?";
+                            clicked => { root.show-help-modal = !root.show-help-modal; }
+                        }
+                    }
+                }
+            }
+
+            // Top divider line
+            Rectangle {
+                height: 1px;
+                background: #21262d;
+                vertical-stretch: 0;
+            }
+
+            // 2. Central Board Area / Empty State
+            board_viewport := Rectangle {
+                clip: true;
+                vertical-stretch: 1;
+
+                property <length> col-width: 320px * root.zoom-factor;
+                property <length> col-gap: 16px * root.zoom-factor;
+                property <length> board-pad: 16px * root.zoom-factor;
+                property <length> col-step: self.col-width + self.col-gap;
+                property <length> total-columns-width: root.columns.length > 0
+                    ? (root.columns.length * self.col-width + (root.columns.length - 1) * self.col-gap + 2 * self.board-pad)
+                    : 0px;
+                property <length> max-h-scroll: max(1px, self.total-columns-width - self.width);
+
+                if !root.has-board: VerticalLayout {
+                    alignment: center;
+                    padding-top: 30px * UiMetrics.scale;
+                    padding-bottom: 30px * UiMetrics.scale;
+
+                    HorizontalLayout {
+                        alignment: center;
+
+                        Rectangle {
+                            background: #161b22;
+                            border-radius: 12px * UiMetrics.scale;
+                            border-width: 1px;
+                            border-color: #30363d;
+                            width: min(520px * UiMetrics.scale, root.width - 40px);
+
+                            VerticalLayout {
+                                padding: 32px * UiMetrics.scale;
+                                spacing: 16px * UiMetrics.scale;
+                                alignment: center;
+
+                                Text {
+                                    text: I18n.empty-title;
+                                    color: #f0f6fc;
+                                    font-size: 20px * UiMetrics.scale;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+
+                                Text {
+                                    text: root.status-message != ""
+                                        ? root.status-message
+                                        : I18n.empty-subtitle;
+                                    color: root.status-message != "" ? #f0883e : #8b949e;
+                                    font-size: 13px * UiMetrics.scale;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+
+                                HorizontalLayout {
+                                    alignment: center;
+                                    spacing: 12px * UiMetrics.scale;
+                                    padding-top: 8px * UiMetrics.scale;
+
+                                    ActionButton {
+                                        icon-kind: "new";
+                                        text: I18n.empty-new-board;
+                                        clicked => { root.new-file-clicked(); }
+                                    }
+
+                                    ActionButton {
+                                        icon-kind: "open";
+                                        text: I18n.empty-open-markdown;
+                                        clicked => { root.open-file-clicked(); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.has-board: HorizontalLayout {
+                    x: root.board-scroll-x;
+                    padding-left: board_viewport.board-pad;
+                    padding-right: board_viewport.board-pad;
+                    padding-top: board_viewport.board-pad;
+                    padding-bottom: (board_viewport.total-columns-width > board_viewport.width ? 20px : board_viewport.board-pad);
+                    spacing: board_viewport.col-gap;
+                    alignment: start;
+
+                    for col[i] in columns: ColumnItem {
+                        column: col;
+                        col-index: i;
+                        total-columns: columns.length;
+                        active-col-index: root.active-col;
+                        active-card-index: root.active-card;
+                        key-scroll-step: root.key-scroll-step;
+                        zoom-factor: root.zoom-factor;
+                        activated => {
+                            if (root.active-col != i) {
+                                root.active-col = i;
+                                if (col.cards.length == 0) {
+                                    root.active-card = -1;
+                                } else if (root.active-card >= col.cards.length) {
+                                    root.active-card = col.cards.length - 1;
+                                }
+                            }
+                            root.scroll-to-column(i);
+                        }
+                        scrolled(y) => {
+                            root.active-col-scroll-y = y;
+                        }
+                        card-selected(card_idx) => {
+                            root.active-col = i;
+                            root.active-card = card_idx;
+                        }
+                        add-card-clicked => {
+                            root.active-col = i;
+                            root.open-create-card(i);
+                        }
+                        edit-column-clicked => {
+                            root.active-col = i;
+                            root.open-edit-column(i);
+                        }
+                        move-column-left => {
+                            root.move-column-left(i);
+                        }
+                        move-column-right => {
+                            root.move-column-right(i);
+                        }
+                        card-edit-clicked(card_idx) => {
+                            root.active-col = i;
+                            root.active-card = card_idx;
+                            root.open-edit-card(i, card_idx);
+                        }
+                        card-move-left(card_idx) => {
+                            root.move-card-left(i, card_idx);
+                        }
+                        card-move-right(card_idx) => {
+                            root.move-card-right(i, card_idx);
+                        }
+                        card-move-up(card_idx) => {
+                            root.move-card-up(i, card_idx);
+                        }
+                        card-move-down(card_idx) => {
+                            root.move-card-down(i, card_idx);
+                        }
+                        card-move-top(card_idx) => {
+                            root.move-card-top(i, card_idx);
+                        }
+                        card-move-bottom(card_idx) => {
+                            root.move-card-bottom(i, card_idx);
+                        }
+                    }
+                }
+
+                // Barra de desplazamiento horizontal nativa determinista
+                if root.has-board && board_viewport.total-columns-width > board_viewport.width : Rectangle {
+                    x: 16px;
+                    y: parent.height - 10px;
+                    height: 6px;
+                    width: parent.width - 32px;
+                    background: #21262d66;
+                    border-radius: 3px;
+
+                    h_thumb := Rectangle {
+                        property <length> track-width: parent.width;
+                        property <length> thumb-width: max(40px, parent.width * (board_viewport.width / board_viewport.total-columns-width));
+                        property <length> travel: parent.width - self.thumb-width;
+
+                        x: (-root.board-scroll-x / board_viewport.max-h-scroll) * self.travel;
+                        width: self.thumb-width;
+                        height: 6px;
+                        background: h_track_touch.has-hover ? #58a6ff : #8b949e66;
+                        border-radius: 3px;
+                    }
+
+                    h_track_touch := TouchArea {
+                        width: 100%;
+                        height: 16px;
+                        y: -5px;
+
+                        moved => {
+                            if (self.pressed) {
+                                let ratio = max(0.0, min(1.0, (self.mouse-x / self.width)));
+                                root.board-scroll-x = -ratio * board_viewport.max-h-scroll;
+                            }
+                        }
+                        clicked => {
+                            let ratio = max(0.0, min(1.0, (self.mouse-x / self.width)));
+                            root.board-scroll-x = -ratio * board_viewport.max-h-scroll;
+                        }
+                    }
+                }
+            }
+
+            // Bottom divider line
+            Rectangle {
+                height: 1px;
+                background: #21262d;
+                vertical-stretch: 0;
+            }
+
+            // 3. Barra de Estado Inferior
+            Rectangle {
+                height: 30px * UiMetrics.scale;
+                background: #161b22;
+                vertical-stretch: 0;
+
+                HorizontalLayout {
+                    padding-left: 16px * UiMetrics.scale;
+                    padding-right: 16px * UiMetrics.scale;
+                    alignment: space-between;
+
+                    // Izquierda: Advertencias / Notificaciones o Watcher Activo
+                    HorizontalLayout {
+                        spacing: 8px * UiMetrics.scale;
+                        alignment: start;
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+
+                        if root.status-message != "": Text {
+                            text: "⚠️ " + root.status-message;
+                            color: #f0883e;
+                            font-size: 13px * UiMetrics.scale;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        if root.status-message == "" && root.has-board: Text {
+                            text: I18n.status-watching + root.file-path;
+                            color: #c9d1d9;
+                            font-size: 13px * UiMetrics.scale;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+
+                        if root.status-message == "" && !root.has-board: Text {
+                            text: I18n.status-ready;
+                            color: #c9d1d9;
+                            font-size: 13px * UiMetrics.scale;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    // Right: Zoom controls + Board metrics
+                    HorizontalLayout {
+                        spacing: 10px * UiMetrics.scale;
+                        alignment: end;
+                        horizontal-stretch: 0;
+
+                        if root.has-board: Text {
+                            text: root.columns.length + " " + I18n.status-columns-label + " | " + root.total-cards-count + " " + I18n.status-cards-label;
+                            color: #c9d1d9;
+                            font-size: 13px * UiMetrics.scale;
+                            vertical-alignment: center;
+                        }
+
+                        if root.has-board: Text {
+                            text: "|";
+                            color: #484f58;
+                            font-size: 13px * UiMetrics.scale;
+                            vertical-alignment: center;
+                        }
+
+                        HorizontalLayout {
+                            spacing: 4px * UiMetrics.scale;
+                            alignment: center;
+
+                            StatusZoomButton {
+                                text: "−";
+                                clicked => { root.zoom-out(); }
+                            }
+
+                            StatusZoomButton {
+                                text: root.zoom-percent + "%";
+                                clicked => { root.zoom-reset(); }
+                            }
+
+                            StatusZoomButton {
+                                text: "+";
+                                clicked => { root.zoom-in(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Settings Modal Overlay (Ctrl+, / gear button)
+        if root.show-settings-modal: SettingsModal {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            ui-scale-percent: root.ui-scale-percent;
+            zoom-percent: root.zoom-percent;
+            allow-in-progress-checkbox: root.allow-in-progress-checkbox;
+            close => { root.show-settings-modal = false; }
+            ui-scale-in => { root.ui-scale-in(); }
+            ui-scale-out => { root.ui-scale-out(); }
+            ui-scale-reset => { root.ui-scale-reset(); }
+            zoom-in => { root.zoom-in(); }
+            zoom-out => { root.zoom-out(); }
+            zoom-reset => { root.zoom-reset(); }
+            set-language(lang) => { root.set-language(lang); }
+            set-allow-in-progress-checkbox(val) => { root.set-allow-in-progress-checkbox(val); }
+        }
+
+        // Recents Modal Overlay (Ctrl+R / history button)
+        if root.show-recents-modal: RecentsModal {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            items: root.recent-items;
+            close => { root.show-recents-modal = false; }
+            open-recent(path) => { root.open-recent-file(path); }
+            open-new-window(path) => { root.open-new-window(path); }
+        }
+
+        // Help Modal Overlay (F1 / ? button)
+        if root.show-help-modal: HelpModal {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            close => { root.show-help-modal = false; }
+        }
+
+        // Card Editor Modal Overlay (TSK-013)
+        if root.show-card-editor-modal: CardEditorModal {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            is-edit: root.card-editor-is-edit;
+            allow-in-progress-checkbox: root.allow-in-progress-checkbox;
+            columns: root.columns;
+            col-index <=> root.card-editor-col-index;
+            card-title <=> root.card-editor-title;
+            card-id <=> root.card-editor-id;
+            card-status <=> root.card-editor-status;
+            props: root.card-editor-props;
+            error-message: root.card-editor-error;
+            confirm-delete <=> root.card-editor-confirm-delete;
+            close => { root.show-card-editor-modal = false; }
+            save => { root.card-editor-save(); }
+            delete-card => { root.card-editor-delete(); }
+            auto-id => { root.card-editor-auto-id(); }
+            add-prop => { root.card-editor-add-prop(); }
+            remove-prop(idx) => { root.card-editor-remove-prop(idx); }
+            prop-key-changed(idx, val) => { root.card-editor-prop-key-changed(idx, val); }
+            prop-value-changed(idx, val) => { root.card-editor-prop-value-changed(idx, val); }
+        }
+
+        // Board Structure Modal Overlay (TSK-020)
+        if root.show-structure-modal: StructureModal {
+            x: 0px;
+            y: 0px;
+            width: 100%;
+            height: 100%;
+            mode: root.structure-modal-mode;
+            can-delete: root.structure-modal-can-delete;
+            input-value <=> root.structure-modal-input;
+            error-message: root.structure-modal-error;
+            confirm-delete <=> root.structure-modal-confirm-delete;
+            close => { root.show-structure-modal = false; }
+            save => { root.structure-modal-save(); }
+            delete-column => { root.structure-modal-delete-column(); }
+        }
+    }
+}
