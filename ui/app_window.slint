@@ -180,8 +180,22 @@ component SettingsIcon inherits Path {
     commands: "M 8 0 a 8.2 8.2 0 0 1 0.701 0.031 C 9.444 0.095 9.99 0.645 10.16 1.29 l 0.288 1.107 c 0.018 0.066 0.079 0.158 0.212 0.224 c 0.231 0.114 0.454 0.243 0.668 0.386 c 0.123 0.082 0.233 0.09 0.299 0.071 l 1.103 -0.303 c 0.644 -0.176 1.392 0.021 1.82 0.63 c 0.27 0.385 0.506 0.792 0.704 1.218 c 0.315 0.675 0.111 1.422 -0.364 1.891 l -0.814 0.806 c -0.049 0.048 -0.098 0.147 -0.088 0.294 c 0.016 0.257 0.016 0.515 0 0.772 c -0.01 0.147 0.038 0.246 0.088 0.294 l 0.814 0.806 c 0.475 0.469 0.679 1.216 0.364 1.891 a 7.977 7.977 0 0 1 -0.704 1.217 c -0.428 0.61 -1.176 0.807 -1.82 0.63 l -1.102 -0.302 c -0.067 -0.019 -0.177 -0.011 -0.3 0.071 a 5.909 5.909 0 0 1 -0.668 0.386 c -0.133 0.066 -0.194 0.158 -0.212 0.224 l -0.289 1.107 c -0.169 0.645 -0.715 1.195 -1.458 1.26 a 8.006 8.006 0 0 1 -1.402 0 c -0.743 -0.065 -1.289 -0.615 -1.458 -1.26 l -0.289 -1.107 c -0.018 -0.066 -0.079 -0.158 -0.212 -0.224 a 5.738 5.738 0 0 1 -0.668 -0.386 c -0.123 -0.082 -0.233 -0.09 -0.299 -0.071 l -1.103 0.303 c -0.644 0.176 -1.392 -0.021 -1.82 -0.63 a 8.12 8.12 0 0 1 -0.704 -1.218 c -0.315 -0.675 -0.111 -1.422 0.364 -1.891 l 0.814 -0.806 c 0.049 -0.048 0.098 -0.147 0.088 -0.294 a 6.213 6.213 0 0 1 0 -0.772 c 0.01 -0.147 -0.038 -0.246 -0.088 -0.294 l -0.814 -0.806 C 0.635 6.092 0.431 5.345 0.746 4.67 a 7.916 7.916 0 0 1 0.704 -1.218 c 0.428 -0.609 1.176 -0.806 1.82 -0.63 l 1.102 0.302 c 0.067 0.019 0.177 0.011 0.3 -0.071 c 0.214 -0.143 0.437 -0.272 0.668 -0.386 c 0.133 -0.066 0.194 -0.158 0.212 -0.224 L 5.84 1.29 c 0.169 -0.645 0.715 -1.195 1.458 -1.26 A 8.2 8.2 0 0 1 8 0 Z M 5.5 8 a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 0 0 -5 0 Z";
 }
 
+component PlusIcon inherits Path {
+    in property <color> icon-color: #f0f6fc;
+
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 16;
+    viewbox-height: 16;
+    fill: transparent;
+    stroke: root.icon-color;
+    stroke-width: 2px;
+    stroke-line-cap: round;
+    commands: "M 8 3 L 8 13 M 3 8 L 13 8";
+}
+
 component CardMoveButton inherits Rectangle {
-    in property <string> label: "";
+    in property <string> icon-kind: "left";
     in property <bool> is-edit-icon: false;
     in property <bool> enabled-btn: false;
     in property <float> zoom-factor: 1.0;
@@ -194,13 +208,26 @@ component CardMoveButton inherits Rectangle {
     border-width: 1px;
     border-color: root.enabled-btn ? #30363d : #21262d;
 
-    if !root.is-edit-icon: Text {
-        text: root.label;
-        color: root.enabled-btn ? #f0f6fc : #484f58;
-        font-size: 11px * root.zoom-factor;
-        font-weight: 700;
-        horizontal-alignment: center;
-        vertical-alignment: center;
+    if !root.is-edit-icon: Path {
+        width: 12px * root.zoom-factor;
+        height: 12px * root.zoom-factor;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        fill: transparent;
+        stroke: root.enabled-btn ? #f0f6fc : #484f58;
+        stroke-width: 2px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: root.icon-kind == "left" ? "M 13 8 L 3 8 M 7 4 L 3 8 L 7 12"
+            : root.icon-kind == "right" ? "M 3 8 L 13 8 M 9 4 L 13 8 L 9 12"
+            : root.icon-kind == "up" ? "M 8 13 L 8 3 M 4 7 L 8 3 L 12 7"
+            : root.icon-kind == "down" ? "M 8 3 L 8 13 M 4 9 L 8 13 L 12 9"
+            : root.icon-kind == "top" ? "M 4 7 L 8 3 L 12 7 M 4 12 L 8 8 L 12 12"
+            : "M 4 4 L 8 8 L 12 4 M 4 9 L 8 13 L 12 9";
     }
 
     if root.is-edit-icon: EditIcon {
@@ -344,21 +371,21 @@ component CardItem inherits Rectangle {
                 spacing: 4px * root.zoom-factor;
 
                 CardMoveButton {
-                    label: "←";
+                    icon-kind: "left";
                     enabled-btn: root.can-move-left;
                     zoom-factor: root.zoom-factor;
                     clicked => { root.move-left-clicked(); }
                 }
 
                 CardMoveButton {
-                    label: "^^";
+                    icon-kind: "top";
                     enabled-btn: root.can-move-up;
                     zoom-factor: root.zoom-factor;
                     clicked => { root.move-top-clicked(); }
                 }
 
                 CardMoveButton {
-                    label: "↑";
+                    icon-kind: "up";
                     enabled-btn: root.can-move-up;
                     zoom-factor: root.zoom-factor;
                     clicked => { root.move-up-clicked(); }
@@ -376,21 +403,21 @@ component CardItem inherits Rectangle {
                 spacing: 4px * root.zoom-factor;
 
                 CardMoveButton {
-                    label: "↓";
+                    icon-kind: "down";
                     enabled-btn: root.can-move-down;
                     zoom-factor: root.zoom-factor;
                     clicked => { root.move-down-clicked(); }
                 }
 
                 CardMoveButton {
-                    label: "vv";
+                    icon-kind: "bottom";
                     enabled-btn: root.can-move-down;
                     zoom-factor: root.zoom-factor;
                     clicked => { root.move-bottom-clicked(); }
                 }
 
                 CardMoveButton {
-                    label: "→";
+                    icon-kind: "right";
                     enabled-btn: root.can-move-right;
                     zoom-factor: root.zoom-factor;
                     clicked => { root.move-right-clicked(); }
@@ -570,13 +597,12 @@ component ColumnItem inherits Rectangle {
                     border-width: 1px;
                     border-color: col_add_touch.has-hover ? #2ea043 : #30363d;
 
-                    Text {
-                        text: "+";
-                        color: #f0f6fc;
-                        font-size: 13px * root.zoom-factor;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
+                    PlusIcon {
+                        width: 12px * root.zoom-factor;
+                        height: 12px * root.zoom-factor;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        icon-color: #f0f6fc;
                     }
 
                     col_add_touch := TouchArea {
