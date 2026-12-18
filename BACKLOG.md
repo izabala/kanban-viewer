@@ -5,7 +5,7 @@ kanban-plugin: basic
 # kanban_viewer - Public Roadmap
 
 ## Backlog
-- [ ] TSK-027: Custom application icon for Windows/Linux/macOS executables & window <!-- id: TSK-027 -->
+- [x] TSK-027: Custom application icon for Windows/Linux/macOS executables & window <!-- id: TSK-027 -->
   - **Track:** 🟢 Structured (v0.1.2 / next)
   - **Why:** Replace the default generic OS executable/window icon with a recognizable `kanban_viewer` icon.
   - **What:** Design app icon (`.ico`, `.png`/`.desktop`), embed it in Windows binary via `build.rs` (`winresource`), and set Slint window icon.

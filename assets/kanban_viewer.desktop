@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=kanban_viewer
+Comment=Fast, native Rust + Slint Markdown Kanban viewer and CLI
+Exec=kanban_viewer %f
+Icon=kanban_viewer
+Terminal=false
+Categories=Utility;Development;ProjectManagement;
+MimeType=text/markdown;
+Keywords=kanban;markdown;todo;backlog;

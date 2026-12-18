@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          cp target/release/kanban_viewer README.md LICENSE dist/
+          cp target/release/kanban_viewer README.md LICENSE assets/icon.png assets/kanban_viewer.desktop dist/
           tar -czf "kanban_viewer-${GITHUB_REF_NAME}-${{ matrix.target_name }}.tar.gz" -C dist .
 
       - name: Package Windows archive

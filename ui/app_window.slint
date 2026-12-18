@@ -2442,6 +2442,7 @@ component StructureModal inherits Rectangle {
 
 export component AppWindow inherits Window {
     title: "kanban_viewer" + (file-name != "" ? " - " + file-name : "");
+    icon: @image-url("../assets/icon.png");
     min-width: 800px;
     min-height: 550px;
     preferred-width: 1100px;
